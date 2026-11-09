@@ -72,25 +72,38 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:mic.read(mic: m, max: 480000)
                                 | ok stale |> std/io:free(content: stale)
                                 | empty
-                            |> libs/metal:window.overlay(width: 360, height: 72, radius: 20.0)
+                            |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
                                 | win ov |> libs/metal:window.show(win: ov)
                                     |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
                                     |> libs/metal:frames(win: ov, count: 9999999)
                                         ! frame f
                                             |> libs/metal:draw.capture(f)
-                                            |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 360.0, h: 72.0, radius: 20.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                            |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 359.0, h: 71.0, radius: 20.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                            |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                            |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                             |> libs/host:mic.level(mic: m, window: 300) : lv1
-                                            |> libs/host:mic.level(mic: m, window: 700) : lv2
-                                            |> libs/host:mic.level(mic: m, window: 1100) : lv3
-                                            |> libs/host:mic.level(mic: m, window: 1600) : lv4
-                                            |> libs/host:mic.level(mic: m, window: 2200) : lv5
-                                            |> libs/metal:draw.roundrect(f, x: 28.0, y: 22.0, w: 9.0, h: lv1 * 280.0, radius: 4.0, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 50.0, y: 22.0, w: 9.0, h: lv2 * 280.0, radius: 4.0, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 72.0, y: 22.0, w: 9.0, h: lv3 * 280.0, radius: 4.0, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 94.0, y: 22.0, w: 9.0, h: lv4 * 280.0, radius: 4.0, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 116.0, y: 22.0, w: 9.0, h: lv5 * 280.0, radius: 4.0, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/metal:draw.text(f, x: 150.0, y: 30.0, size: 13.0, r: 0.85, g: 0.85, b: 0.9, a: 0.7, text: "listening")
+                                            |> libs/host:mic.level(mic: m, window: 473) : lv2
+                                            |> libs/host:mic.level(mic: m, window: 646) : lv3
+                                            |> libs/host:mic.level(mic: m, window: 819) : lv4
+                                            |> libs/host:mic.level(mic: m, window: 992) : lv5
+                                            |> libs/host:mic.level(mic: m, window: 1165) : lv6
+                                            |> libs/host:mic.level(mic: m, window: 1338) : lv7
+                                            |> libs/host:mic.level(mic: m, window: 1511) : lv8
+                                            |> libs/host:mic.level(mic: m, window: 1684) : lv9
+                                            |> libs/host:mic.level(mic: m, window: 1857) : lv10
+                                            |> libs/host:mic.level(mic: m, window: 2030) : lv11
+                                            |> libs/host:mic.level(mic: m, window: 2200) : lv12
+                                            |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                                             |> libs/metal:window.hide(win: ov)
                                         | done ov2 |> libs/host:mic.read(mic: m, max: 480000)
@@ -117,25 +130,38 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:mic.read(mic: m, max: 480000)
                                 | ok stale |> std/io:free(content: stale)
                                 | empty
-                            |> libs/metal:window.overlay(width: 360, height: 72, radius: 20.0)
+                            |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
                                 | win ov |> libs/metal:window.show(win: ov)
                                     |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
                                     |> libs/metal:frames(win: ov, count: 9999999)
                                         ! frame f
                                             |> libs/metal:draw.capture(f)
-                                            |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 360.0, h: 72.0, radius: 20.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                            |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 359.0, h: 71.0, radius: 20.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                            |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                            |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                             |> libs/host:mic.level(mic: m, window: 300) : lv1
-                                            |> libs/host:mic.level(mic: m, window: 700) : lv2
-                                            |> libs/host:mic.level(mic: m, window: 1100) : lv3
-                                            |> libs/host:mic.level(mic: m, window: 1600) : lv4
-                                            |> libs/host:mic.level(mic: m, window: 2200) : lv5
-                                            |> libs/metal:draw.roundrect(f, x: 28.0, y: 22.0, w: 9.0, h: lv1 * 280.0, radius: 4.0, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 50.0, y: 22.0, w: 9.0, h: lv2 * 280.0, radius: 4.0, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 72.0, y: 22.0, w: 9.0, h: lv3 * 280.0, radius: 4.0, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 94.0, y: 22.0, w: 9.0, h: lv4 * 280.0, radius: 4.0, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 116.0, y: 22.0, w: 9.0, h: lv5 * 280.0, radius: 4.0, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/metal:draw.text(f, x: 150.0, y: 30.0, size: 13.0, r: 0.85, g: 0.85, b: 0.9, a: 0.7, text: "listening")
+                                            |> libs/host:mic.level(mic: m, window: 473) : lv2
+                                            |> libs/host:mic.level(mic: m, window: 646) : lv3
+                                            |> libs/host:mic.level(mic: m, window: 819) : lv4
+                                            |> libs/host:mic.level(mic: m, window: 992) : lv5
+                                            |> libs/host:mic.level(mic: m, window: 1165) : lv6
+                                            |> libs/host:mic.level(mic: m, window: 1338) : lv7
+                                            |> libs/host:mic.level(mic: m, window: 1511) : lv8
+                                            |> libs/host:mic.level(mic: m, window: 1684) : lv9
+                                            |> libs/host:mic.level(mic: m, window: 1857) : lv10
+                                            |> libs/host:mic.level(mic: m, window: 2030) : lv11
+                                            |> libs/host:mic.level(mic: m, window: 2200) : lv12
+                                            |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                                             |> libs/metal:window.hide(win: ov)
                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
@@ -200,25 +226,38 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                         |> libs/host:mic.read(mic: m, max: 480000)
                                                             | ok stale |> std/io:free(content: stale)
                                                             | empty
-                                                        |> libs/metal:window.overlay(width: 360, height: 72, radius: 20.0)
+                                                        |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
                                                             | win ov |> libs/metal:window.show(win: ov)
                                                                 |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
                                                                 |> libs/metal:frames(win: ov, count: 9999999)
                                                                     ! frame f
                                                                         |> libs/metal:draw.capture(f)
-                                                                        |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 360.0, h: 72.0, radius: 20.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                                                        |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 359.0, h: 71.0, radius: 20.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                                                        |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                                                        |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                                                         |> libs/host:mic.level(mic: m, window: 300) : lv1
-                                                                        |> libs/host:mic.level(mic: m, window: 700) : lv2
-                                                                        |> libs/host:mic.level(mic: m, window: 1100) : lv3
-                                                                        |> libs/host:mic.level(mic: m, window: 1600) : lv4
-                                                                        |> libs/host:mic.level(mic: m, window: 2200) : lv5
-                                                                        |> libs/metal:draw.roundrect(f, x: 28.0, y: 22.0, w: 9.0, h: lv1 * 280.0, radius: 4.0, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 50.0, y: 22.0, w: 9.0, h: lv2 * 280.0, radius: 4.0, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 72.0, y: 22.0, w: 9.0, h: lv3 * 280.0, radius: 4.0, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 94.0, y: 22.0, w: 9.0, h: lv4 * 280.0, radius: 4.0, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 116.0, y: 22.0, w: 9.0, h: lv5 * 280.0, radius: 4.0, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/metal:draw.text(f, x: 150.0, y: 30.0, size: 13.0, r: 0.85, g: 0.85, b: 0.9, a: 0.7, text: "listening")
+                                                                        |> libs/host:mic.level(mic: m, window: 473) : lv2
+                                                                        |> libs/host:mic.level(mic: m, window: 646) : lv3
+                                                                        |> libs/host:mic.level(mic: m, window: 819) : lv4
+                                                                        |> libs/host:mic.level(mic: m, window: 992) : lv5
+                                                                        |> libs/host:mic.level(mic: m, window: 1165) : lv6
+                                                                        |> libs/host:mic.level(mic: m, window: 1338) : lv7
+                                                                        |> libs/host:mic.level(mic: m, window: 1511) : lv8
+                                                                        |> libs/host:mic.level(mic: m, window: 1684) : lv9
+                                                                        |> libs/host:mic.level(mic: m, window: 1857) : lv10
+                                                                        |> libs/host:mic.level(mic: m, window: 2030) : lv11
+                                                                        |> libs/host:mic.level(mic: m, window: 2200) : lv12
+                                                                        |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                     ! hotkey h2 when h2.key == 47 and h2.down == 0
                                                                         |> libs/metal:window.hide(win: ov)
                                                                     | done ov2 |> libs/host:mic.read(mic: m, max: 480000)
@@ -247,25 +286,38 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                         |> libs/host:mic.read(mic: m, max: 480000)
                                                             | ok stale |> std/io:free(content: stale)
                                                             | empty
-                                                        |> libs/metal:window.overlay(width: 360, height: 72, radius: 20.0)
+                                                        |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
                                                             | win ov |> libs/metal:window.show(win: ov)
                                                                 |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
                                                                 |> libs/metal:frames(win: ov, count: 9999999)
                                                                     ! frame f
                                                                         |> libs/metal:draw.capture(f)
-                                                                        |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 360.0, h: 72.0, radius: 20.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                                                        |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 359.0, h: 71.0, radius: 20.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                                                        |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                                                        |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                                                         |> libs/host:mic.level(mic: m, window: 300) : lv1
-                                                                        |> libs/host:mic.level(mic: m, window: 700) : lv2
-                                                                        |> libs/host:mic.level(mic: m, window: 1100) : lv3
-                                                                        |> libs/host:mic.level(mic: m, window: 1600) : lv4
-                                                                        |> libs/host:mic.level(mic: m, window: 2200) : lv5
-                                                                        |> libs/metal:draw.roundrect(f, x: 28.0, y: 22.0, w: 9.0, h: lv1 * 280.0, radius: 4.0, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 50.0, y: 22.0, w: 9.0, h: lv2 * 280.0, radius: 4.0, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 72.0, y: 22.0, w: 9.0, h: lv3 * 280.0, radius: 4.0, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 94.0, y: 22.0, w: 9.0, h: lv4 * 280.0, radius: 4.0, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 116.0, y: 22.0, w: 9.0, h: lv5 * 280.0, radius: 4.0, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/metal:draw.text(f, x: 150.0, y: 30.0, size: 13.0, r: 0.85, g: 0.85, b: 0.9, a: 0.7, text: "listening")
+                                                                        |> libs/host:mic.level(mic: m, window: 473) : lv2
+                                                                        |> libs/host:mic.level(mic: m, window: 646) : lv3
+                                                                        |> libs/host:mic.level(mic: m, window: 819) : lv4
+                                                                        |> libs/host:mic.level(mic: m, window: 992) : lv5
+                                                                        |> libs/host:mic.level(mic: m, window: 1165) : lv6
+                                                                        |> libs/host:mic.level(mic: m, window: 1338) : lv7
+                                                                        |> libs/host:mic.level(mic: m, window: 1511) : lv8
+                                                                        |> libs/host:mic.level(mic: m, window: 1684) : lv9
+                                                                        |> libs/host:mic.level(mic: m, window: 1857) : lv10
+                                                                        |> libs/host:mic.level(mic: m, window: 2030) : lv11
+                                                                        |> libs/host:mic.level(mic: m, window: 2200) : lv12
+                                                                        |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                     ! hotkey h2 when h2.key == 47 and h2.down == 0
                                                                         |> libs/metal:window.hide(win: ov)
                                                                     ! remote-button r2 when r2.button == 4 and r2.down == 0
