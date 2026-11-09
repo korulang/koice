@@ -1,10 +1,11 @@
 {
   "name": "koice",
   "version": "0.1.0",
-  "description": "KOICE — native macOS dictation, in Koru. Hold a key, talk, text lands.",
+  "description": "KOICE \u2014 native macOS dictation, in Koru. Hold a key, talk, text lands.",
   "paths": {
     "std": "../koru/koru_std",
     "libs": "../oshun",
-    "koru": "../koru-libs"
+    "koru": "../koru-libs",
+    "oshun": "../oshun"
   }
 }
