@@ -58,7 +58,7 @@ oshun:component(seed, spec) {
 }
 
 
-koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle.cact")
+koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle.cact", keywords: "/Users/larsde/src/koice/dict.txt")
 | ready eng |> libs/host:mic.start()
     | live m |> libs/host:tray.new(title: "◉")
         | tray tr |> libs/host:tray.item(tray: tr, label: "Dictionary…", action: "dict", tag: 1)
