@@ -24,6 +24,17 @@ import libs/metal
 import koru/needle
 import std/io
 import std/json
+import std/build
+
+std/build:app { name: "KOICE", id: "dev.koru.koice", version: "0.2" }
+
+// Bundle runtime path: `open`/LaunchServices runs with cwd=/, so needle's
+// cwd-relative ../vendor rpath can never resolve inside KOICE.app. The
+// dylib also lives at ~/.local/lib — an absolute rpath resolves under any
+// cwd, and keeps the .app movable (Raycast, /Applications, anywhere).
+std/build:requires {
+    exe.addRPath(.{ .cwd_relative = "/Users/larsde/.local/lib" });
+}
 
 // Gallery-look spec for the Dictionary window — spec rows expanded to
 // view rows per frame, clay solves, emit draws. Same machinery as
