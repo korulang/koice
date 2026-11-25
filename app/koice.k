@@ -20,8 +20,10 @@ import libs/ui
 import oshun
 import libs/host
 import std/store
-import libs/metal
+import libs/canvas
 import koru/needle
+import koru/ai
+import koru/curl
 import std/io
 import std/json
 import std/build
@@ -35,6 +37,53 @@ std/build:app { name: "KOICE", id: "dev.koru.koice", version: "0.2" }
 std/build:requires {
     exe.addRPath(.{ .cwd_relative = "/Users/larsde/.local/lib" });
 }
+
+// ---------------------------------------------------------------------------
+// rewrite — the Wispr-style cleanup pass. Raw Whistle transcript in, text to
+// paste out. Config lives outside the repo (the key is a secret):
+//   /Users/larsde/.config/koice/rewrite.json
+//   {"authorization": "Bearer sk-or-…", "model": "google/gemini-2.5-flash-lite"}
+// Absent config or any transport/API failure hands the raw transcript back —
+// dictation's contract is that words land; the log says which arm ran.
+// Model picked by rewrite/run.py bake-off (Nov 18): flash-lite won on quality
+// at ~510ms med / ~$0.00003 per dictation.
+const {
+    REWRITE_CFG: "/Users/larsde/.config/koice/rewrite.json"
+    REWRITE_URL: "https://openrouter.ai/api/v1/chat/completions"
+    REWRITE_SYSTEM: "You are a dictation post-processor. You receive raw speech-to-text output and return the cleaned text ready to paste at a cursor.\n\nRules:\n- Fix punctuation and capitalization.\n- Remove filler words (um, uh, like, you know, basically).\n- Resolve self-corrections: keep only the speaker's final intended wording.\n- Preserve every name, number, technical term, and unusual word EXACTLY as dictated — never substitute synonyms or 'correct' spellings you are unsure of.\n- Do not add content, commentary, or structure the speaker did not produce.\n- Output ONLY the final text. No preamble, no quotes, no markdown, no explanation."
+}
+
+tor rewrite { raw: string } -> string
+
+rewrite = std/io:read-file(path: REWRITE_CFG)
+    | not-found |> std/io:print.ln("rewrite: no config — raw") -> raw
+    | failed e |> std/io:print.ln("rewrite: config failed {{ e:s }} — raw") -> raw
+    | ok cfg |> std/json:get.string(json: cfg, key: "authorization")
+        | not-found |> std/io:print.ln("rewrite: no authorization — raw")
+            |> std/io:free(content: cfg) -> raw
+        | ok auth |> std/json:get.string(json: cfg, key: "model")
+            | not-found |> std/io:print.ln("rewrite: no model — raw")
+                |> std/io:free(content: cfg) -> raw
+            | ok model |> koru/ai:request.openai(model, prompt: raw, system: REWRITE_SYSTEM, max_tokens: 512, url: REWRITE_URL, allocator: null): req
+                |> koru/curl:post.with-headers(req.url, req.body, headers: &.{ .{ .name = "Authorization", .value = auth }, .{ .name = "Content-Type", .value = "application/json" } }, timeout_ms: 8000, allocator: null)
+                    | ok resp |> koru/ai:parse.openai(resp)
+                        | ok cleaned |> std/io:print.ln("rewrite: {{ cleaned.text:s }}")
+                            |> koru/curl:close(resp) |> koru/ai:free.request(req) |> std/io:free(content: cfg) -> cleaned.text
+                        | err e |> std/io:print.ln("rewrite: parse err {{ e.msg:s }} — raw")
+                            |> koru/curl:close(resp) |> koru/ai:free.request(req) |> std/io:free(content: cfg) -> raw
+                    | err e |> std/io:print.ln("rewrite: post err {{ e.msg:s }} — raw")
+                        |> koru/ai:free.request(req) |> std/io:free(content: cfg) -> raw
+
+// dict.txt -> newline-separated keywords for needle biasing. The file is
+// one entry per line (same file the Dictionary window displays). Missing or
+// unreadable dict degrades to no biasing — dictation's contract is that words
+// land; the log says which arm ran.
+tor dictkw {} -> string<std/io:allocated!>
+
+dictkw = std/io:read-file(path: "/Users/larsde/src/koice/dict.txt")
+    | ok c -> c
+    | not-found -> ""
+    | failed _ -> ""
 
 // Gallery-look spec for the Dictionary window — spec rows expanded to
 // view rows per frame, clay solves, emit draws. Same machinery as
@@ -69,13 +118,13 @@ oshun:component(seed, spec) {
 }
 
 
-koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle.cact", keywords: "/Users/larsde/src/koice/dict.txt")
+koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle.cact")
 | ready eng |> libs/host:mic.start()
     | live m |> libs/host:mic.hold(mic: m) |> libs/host:tray.new(title: "◉")
         | tray tr |> libs/host:tray.item(tray: tr, label: "Dictionary…", action: "dict", tag: 1)
             |> libs/host:tray.sep(tray: tr)
             |> libs/host:tray.item(tray: tr, label: "Quit KOICE", action: "quit", tag: 2)
-            |> libs/metal:remote.watch
+            |> libs/canvas:remote.watch
             |> libs/host:hotkey.watch(key: 47, mods: 6144)
             | watching hk1 |> libs/host:hotkey.watch(key: 12, mods: 6144)
                 | watching hk2 |> libs/host:host.run(count: 9999999)
@@ -84,14 +133,14 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:mic.read(mic: m, max: 480000)
                                 | ok stale |> std/io:free(content: stale)
                                 | empty
-                            |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
-                                | win ov |> libs/metal:window.show(win: ov)
-                                    |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                    |> libs/metal:frames(win: ov, count: 9999999)
+                            |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
+                                | win ov |> libs/canvas:window.show(win: ov)
+                                    |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                    |> libs/canvas:frames(win: ov, count: 9999999)
                                         ! frame f
-                                            |> libs/metal:draw.capture(f)
-                                            |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                            |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                            |> libs/canvas:draw.capture(f)
+                                            |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                            |> libs/canvas:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                             |> libs/host:mic.level(mic: m, window: 300) : lv1
                                             |> libs/host:mic.level(mic: m, window: 473) : lv2
                                             |> libs/host:mic.level(mic: m, window: 646) : lv3
@@ -104,53 +153,54 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                             |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                             |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                            |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
-                                            |> libs/metal:window.hide(win: ov)
+                                            |> libs/canvas:window.hide(win: ov)
                                         | done ov2 |> libs/host:mic.hold(mic: m) |> libs/host:mic.read(mic: m, max: 480000)
-                                            | ok pcm |> koru/needle:transcribe(eng, pcm, language: "en")
+                                            | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                     |> std/json:get.string(json, key: "text")
                                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
-                                                        |> libs/host:paste.text(text: t)
+                                                        |> rewrite(raw: t): f
+                                                            |> libs/host:paste.text(text: f)
                                                             | ok |> std/io:print.ln("paste: ok")
                                                                 |> std/io:free(content: json)
-                                                                |> std/io:free(content: pcm)
+                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                                 |> std/io:free(content: json)
-                                                                |> std/io:free(content: pcm)
+                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                     | not-found |> std/io:print.ln("no text in result")
                                                         |> std/io:free(content: json)
-                                                        |> std/io:free(content: pcm)
+                                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                 | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                                    |> std/io:free(content: pcm)
+                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                             | empty
-                                            |> libs/metal:window.close(win: ov2)
+                                            |> libs/canvas:window.close(win: ov2)
                                 | err e |> std/io:print.ln("overlay err: {{ e:s }}")
                     ! remote-button r when r.button == 4 and r.down == 1
                             |> libs/host:mic.resume(mic: m)
                             |> libs/host:mic.read(mic: m, max: 480000)
                                 | ok stale |> std/io:free(content: stale)
                                 | empty
-                            |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
-                                | win ov |> libs/metal:window.show(win: ov)
-                                    |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                    |> libs/metal:frames(win: ov, count: 9999999)
+                            |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
+                                | win ov |> libs/canvas:window.show(win: ov)
+                                    |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                    |> libs/canvas:frames(win: ov, count: 9999999)
                                         ! frame f
-                                            |> libs/metal:draw.capture(f)
-                                            |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                            |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                            |> libs/canvas:draw.capture(f)
+                                            |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                            |> libs/canvas:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                             |> libs/host:mic.level(mic: m, window: 300) : lv1
                                             |> libs/host:mic.level(mic: m, window: 473) : lv2
                                             |> libs/host:mic.level(mic: m, window: 646) : lv3
@@ -163,53 +213,54 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                             |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                             |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                            |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
-                                            |> libs/metal:window.hide(win: ov)
+                                            |> libs/canvas:window.hide(win: ov)
                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
-                                            |> libs/metal:window.hide(win: ov)
+                                            |> libs/canvas:window.hide(win: ov)
                                         | done ov2 |> libs/host:mic.hold(mic: m) |> libs/host:mic.read(mic: m, max: 480000)
-                                            | ok pcm |> koru/needle:transcribe(eng, pcm, language: "en")
+                                            | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                     |> std/json:get.string(json, key: "text")
                                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
-                                                        |> libs/host:paste.text(text: t)
+                                                        |> rewrite(raw: t): f
+                                                            |> libs/host:paste.text(text: f)
                                                             | ok |> std/io:print.ln("paste: ok")
                                                                 |> std/io:free(content: json)
-                                                                |> std/io:free(content: pcm)
+                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                                 |> std/io:free(content: json)
-                                                                |> std/io:free(content: pcm)
+                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                     | not-found |> std/io:print.ln("no text in result")
                                                         |> std/io:free(content: json)
-                                                        |> std/io:free(content: pcm)
+                                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                 | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                                    |> std/io:free(content: pcm)
+                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                             | empty
-                                            |> libs/metal:window.close(win: ov2)
+                                            |> libs/canvas:window.close(win: ov2)
                                 | err e |> std/io:print.ln("overlay err: {{ e:s }}")
                     ! tray-action ta when ta.tag == 1
                         |> libs/clay:init(width: 480.0, height: 360.0)
                             | cl ch |> std/io:read-file(path: "/Users/larsde/src/koice/dict.txt")
-                                | ok dict |> libs/metal:window.open(width: 480, height: 360, title: "KOICE — Dictionary")
-                                    | win sw |> libs/metal:window.pin(win: sw) |> libs/metal:window.clear.color(win: sw, r: 0.10, g: 0.09, b: 0.15)
+                                | ok dict |> libs/canvas:window.open(width: 480, height: 360, title: "KOICE — Dictionary")
+                                    | win sw |> libs/canvas:window.pin(win: sw) |> libs/canvas:window.clear.color(win: sw, r: 0.10, g: 0.09, b: 0.15)
                                         |> seed()
                                         |> std/store:insert(once) { n: 1 }
-                                            | row _ |> libs/metal:frames(win: sw, count: 9999999)
+                                            | row _ |> libs/canvas:frames(win: sw, count: 9999999)
                                                 ! frame f
                                                     |> std/store:clear(view)
-                                                    |> libs/metal:window.size(win: sw): wh
+                                                    |> libs/canvas:window.size(win: sw): wh
                                                     |> libs/clay:dims(cl: ch, width: wh.w, height: wh.h)
                                                     |> std/store:preorder(spec, order: "ord")
                                                         ! preorder s
@@ -231,23 +282,23 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                             |> libs/ui:text(t, v.tx, v.fs, v.r, v.g, v.b, v.a, eid: v.uid)
                                                         | solved cls |> libs/clay:each(cl: cls)
                                                             ! cmd rc |> if (rc.kind == 1)
-                                                                | then |> libs/metal:draw.rect(f, x: @round(rc.x), y: @round(rc.y), w: @round(rc.x + rc.w) - @round(rc.x), h: @round(rc.y + rc.h) - @round(rc.y), rc.r, rc.g, rc.b, rc.a)
+                                                                | then |> libs/canvas:draw.rect(f, x: @round(rc.x), y: @round(rc.y), w: @round(rc.x + rc.w) - @round(rc.x), h: @round(rc.y + rc.h) - @round(rc.y), rc.r, rc.g, rc.b, rc.a)
                                                             ! cmd rc |> if (rc.kind == 3)
-                                                                | then |> libs/metal:draw.text(f, x: @round(rc.x), y: @round(rc.y), size: rc.fs, rc.r, rc.g, rc.b, rc.a, text: rc.tx)
+                                                                | then |> libs/canvas:draw.text(f, x: @round(rc.x), y: @round(rc.y), size: rc.fs, rc.r, rc.g, rc.b, rc.a, text: rc.tx)
                                                             | drained
                                                 ! hotkey h when h.key == 47 and h.down == 1
                                                         |> libs/host:mic.resume(mic: m)
                                                         |> libs/host:mic.read(mic: m, max: 480000)
                                                             | ok stale |> std/io:free(content: stale)
                                                             | empty
-                                                        |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
-                                                            | win ov |> libs/metal:window.show(win: ov)
-                                                                |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                                                |> libs/metal:frames(win: ov, count: 9999999)
+                                                        |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
+                                                            | win ov |> libs/canvas:window.show(win: ov)
+                                                                |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                                                |> libs/canvas:frames(win: ov, count: 9999999)
                                                                     ! frame f
-                                                                        |> libs/metal:draw.capture(f)
-                                                                        |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                                                        |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                                                        |> libs/canvas:draw.capture(f)
+                                                                        |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                                                        |> libs/canvas:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                                                         |> libs/host:mic.level(mic: m, window: 300) : lv1
                                                                         |> libs/host:mic.level(mic: m, window: 473) : lv2
                                                                         |> libs/host:mic.level(mic: m, window: 646) : lv3
@@ -260,39 +311,40 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                                                         |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                                                         |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                                                        |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                     ! hotkey h2 when h2.key == 47 and h2.down == 0
-                                                                        |> libs/metal:window.hide(win: ov)
+                                                                        |> libs/canvas:window.hide(win: ov)
                                                                     | done ov2 |> libs/host:mic.hold(mic: m) |> libs/host:mic.read(mic: m, max: 480000)
-                                                                        | ok pcm |> koru/needle:transcribe(eng, pcm, language: "en")
+                                                                        | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                                                             | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                 |> std/json:get.string(json, key: "text")
                                                                                 | ok t |> std/io:print.ln("transcript: {{ t:s }}")
-                                                                                    |> libs/host:paste.text(text: t)
+                                                                                    |> rewrite(raw: t): f
+                                                                                        |> libs/host:paste.text(text: f)
                                                                                         | ok |> std/io:print.ln("paste: ok")
                                                                                             |> std/io:free(content: json)
-                                                                                            |> std/io:free(content: pcm)
+                                                                                            |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                                         | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                                                             |> std/io:free(content: json)
-                                                                                            |> std/io:free(content: pcm)
+                                                                                            |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                                 | not-found |> std/io:print.ln("no text in result")
                                                                                     |> std/io:free(content: json)
-                                                                                    |> std/io:free(content: pcm)
+                                                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                             | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                                                                |> std/io:free(content: pcm)
+                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                         | empty
-                                                                        |> libs/metal:window.close(win: ov2)
+                                                                        |> libs/canvas:window.close(win: ov2)
                                                             | err e |> std/io:print.ln("overlay err: {{ e:s }}")
                                                 ! hotkey h when h.key == 12 and h.down == 1
                                                     |> libs/host:quit()
@@ -301,14 +353,14 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                         |> libs/host:mic.read(mic: m, max: 480000)
                                                             | ok stale |> std/io:free(content: stale)
                                                             | empty
-                                                        |> libs/metal:window.overlay(width: 140, height: 32, radius: 10.0)
-                                                            | win ov |> libs/metal:window.show(win: ov)
-                                                                |> libs/metal:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                                                |> libs/metal:frames(win: ov, count: 9999999)
+                                                        |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
+                                                            | win ov |> libs/canvas:window.show(win: ov)
+                                                                |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                                                |> libs/canvas:frames(win: ov, count: 9999999)
                                                                     ! frame f
-                                                                        |> libs/metal:draw.capture(f)
-                                                                        |> libs/metal:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
-                                                                        |> libs/metal:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
+                                                                        |> libs/canvas:draw.capture(f)
+                                                                        |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
+                                                                        |> libs/canvas:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
                                                                         |> libs/host:mic.level(mic: m, window: 300) : lv1
                                                                         |> libs/host:mic.level(mic: m, window: 473) : lv2
                                                                         |> libs/host:mic.level(mic: m, window: 646) : lv3
@@ -321,43 +373,44 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                                                         |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                                                         |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                                                        |> libs/metal:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/metal:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 200.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 200.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 200.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 200.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 200.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 200.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                     ! hotkey h2 when h2.key == 47 and h2.down == 0
-                                                                        |> libs/metal:window.hide(win: ov)
+                                                                        |> libs/canvas:window.hide(win: ov)
                                                                     ! remote-button r2 when r2.button == 4 and r2.down == 0
-                                                                        |> libs/metal:window.hide(win: ov)
+                                                                        |> libs/canvas:window.hide(win: ov)
                                                                     | done ov2 |> libs/host:mic.hold(mic: m) |> libs/host:mic.read(mic: m, max: 480000)
-                                                                        | ok pcm |> koru/needle:transcribe(eng, pcm, language: "en")
+                                                                        | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                                                             | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                 |> std/json:get.string(json, key: "text")
                                                                                 | ok t |> std/io:print.ln("transcript: {{ t:s }}")
-                                                                                    |> libs/host:paste.text(text: t)
+                                                                                    |> rewrite(raw: t): f
+                                                                                        |> libs/host:paste.text(text: f)
                                                                                         | ok |> std/io:print.ln("paste: ok")
                                                                                             |> std/io:free(content: json)
-                                                                                            |> std/io:free(content: pcm)
+                                                                                            |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                                         | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                                                             |> std/io:free(content: json)
-                                                                                            |> std/io:free(content: pcm)
+                                                                                            |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                                 | not-found |> std/io:print.ln("no text in result")
                                                                                     |> std/io:free(content: json)
-                                                                                    |> std/io:free(content: pcm)
+                                                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                             | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                                                                |> std/io:free(content: pcm)
+                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                         | empty
-                                                                        |> libs/metal:window.close(win: ov2)
+                                                                        |> libs/canvas:window.close(win: ov2)
                                                             | err e |> std/io:print.ln("overlay err: {{ e:s }}")
-                                                | done sw2 |> libs/metal:window.close(win: sw2)
+                                                | done sw2 |> libs/canvas:window.close(win: sw2)
                                                         |> std/io:free(content: dict)
                                     | err e |> std/io:print.ln("window err: {{ e:s }}")
                                         |> std/io:free(content: dict)

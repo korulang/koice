@@ -1,1 +1,12 @@
-Koru, Oshun, Omni, KOICE, Wispr Flow, Devin, Carbon, AppKit, needle, whistle, arbiter, membrane
+Koru
+Oshun
+Omni
+KOICE
+Wispr Flow
+Devin
+Carbon
+AppKit
+needle
+whistle
+arbiter
+membrane
