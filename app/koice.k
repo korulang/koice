@@ -130,7 +130,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
             |> libs/canvas:remote.watch
             |> libs/host:hotkey.watch(key: 47, mods: 6144)
             | watching hk1 |> libs/host:hotkey.watch(key: 12, mods: 6144)
-                | watching hk2 |> libs/host:host.run(count: 9999999)
+                | watching hk2 |> libs/host:host.run
                     ! hotkey h when h.key == 47 and h.down == 1
                             |> libs/host:mic.resume(mic: m): resumest1
                             |> if (resumest1 != 0)
@@ -142,7 +142,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                 | win ov |> libs/canvas:window.show(win: ov)
                                     |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                    |> libs/canvas:frames(win: ov, count: 9999999)
+                                    |> libs/canvas:frames(win: ov)
                                         ! frame f
                                             |> libs/canvas:draw.capture(f)
                                             |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
@@ -209,7 +209,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                 | win ov |> libs/canvas:window.show(win: ov)
                                     |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                    |> libs/canvas:frames(win: ov, count: 9999999)
+                                    |> libs/canvas:frames(win: ov)
                                         ! frame f
                                             |> libs/canvas:draw.capture(f)
                                             |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
@@ -274,7 +274,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                     | win sw |> libs/canvas:window.pin(win: sw) |> libs/canvas:window.clear.color(win: sw, r: 0.10, g: 0.09, b: 0.15)
                                         |> seed()
                                         |> std/store:insert(once) { n: 1 }
-                                            | row _ |> libs/canvas:frames(win: sw, count: 9999999)
+                                            | row _ |> libs/canvas:frames(win: sw)
                                                 ! frame f
                                                     |> std/store:clear(view)
                                                     |> libs/canvas:window.size(win: sw): wh
@@ -314,7 +314,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                         |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                                             | win ov |> libs/canvas:window.show(win: ov)
                                                                 |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                                                |> libs/canvas:frames(win: ov, count: 9999999)
+                                                                |> libs/canvas:frames(win: ov)
                                                                     ! frame f
                                                                         |> libs/canvas:draw.capture(f)
                                                                         |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
@@ -383,7 +383,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                         |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                                             | win ov |> libs/canvas:window.show(win: ov)
                                                                 |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                                                |> libs/canvas:frames(win: ov, count: 9999999)
+                                                                |> libs/canvas:frames(win: ov)
                                                                     ! frame f
                                                                         |> libs/canvas:draw.capture(f)
                                                                         |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
