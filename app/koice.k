@@ -123,6 +123,10 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
     | live m |> libs/host:mic.hold(mic: m): holdst1
         |> if (holdst1 != 0)
             | then |> std/io:print.ln("mic hold err: {{ holdst1:d }}")
+        |> libs/host:mic.read(mic: m, max: 480000)
+            | ok stale |> std/io:free(content: stale)
+            | empty
+            | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
         |> libs/host:tray.new(title: "◉")
         | tray tr |> libs/host:tray.item(tray: tr, label: "Dictionary…", action: "dict", tag: 1)
             |> libs/host:tray.sep(tray: tr)
@@ -166,10 +170,6 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:mic.resume(mic: m): resumest1
                             |> if (resumest1 != 0)
                                 | then |> std/io:print.ln("mic resume err: {{ resumest1:d }}")
-                            |> libs/host:mic.read(mic: m, max: 480000)
-                                | ok stale |> std/io:free(content: stale)
-                                | empty
-                                | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                             |> libs/canvas:window.hide(win: pill)
                             |> libs/host:mic.hold(mic: m): holdst2
@@ -200,10 +200,6 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:mic.resume(mic: m): resumest2
                             |> if (resumest2 != 0)
                                 | then |> std/io:print.ln("mic resume err: {{ resumest2:d }}")
-                            |> libs/host:mic.read(mic: m, max: 480000)
-                                | ok stale |> std/io:free(content: stale)
-                                | empty
-                                | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                             |> libs/canvas:window.hide(win: pill)
                             |> libs/host:mic.hold(mic: m): holdst3
@@ -272,10 +268,6 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                     |> libs/host:mic.resume(mic: m): resumest3
                                                                     |> if (resumest3 != 0)
                                                                         | then |> std/io:print.ln("mic resume err: {{ resumest3:d }}")
-                                                                    |> libs/host:mic.read(mic: m, max: 480000)
-                                                                        | ok stale |> std/io:free(content: stale)
-                                                                        | empty
-                                                                        | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                                     |> libs/canvas:frames(win: ov)
                                                                         ! frame f
                                                                             |> libs/canvas:draw.capture(f)
@@ -341,10 +333,6 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                     |> libs/host:mic.resume(mic: m): resumest4
                                                                     |> if (resumest4 != 0)
                                                                         | then |> std/io:print.ln("mic resume err: {{ resumest4:d }}")
-                                                                    |> libs/host:mic.read(mic: m, max: 480000)
-                                                                        | ok stale |> std/io:free(content: stale)
-                                                                        | empty
-                                                                        | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                                     |> libs/canvas:frames(win: ov)
                                                                         ! frame f
                                                                             |> libs/canvas:draw.capture(f)
