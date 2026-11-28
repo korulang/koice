@@ -132,16 +132,16 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
             | watching hk1 |> libs/host:hotkey.watch(key: 12, mods: 6144)
                 | watching hk2 |> libs/host:host.run
                     ! hotkey h when h.key == 47 and h.down == 1
-                            |> libs/host:mic.resume(mic: m): resumest1
-                            |> if (resumest1 != 0)
-                                | then |> std/io:print.ln("mic resume err: {{ resumest1:d }}")
-                            |> libs/host:mic.read(mic: m, max: 480000)
-                                | ok stale |> std/io:free(content: stale)
-                                | empty
-                                | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                 | win ov |> libs/canvas:window.show(win: ov)
                                     |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                    |> libs/host:mic.resume(mic: m): resumest1
+                                    |> if (resumest1 != 0)
+                                        | then |> std/io:print.ln("mic resume err: {{ resumest1:d }}")
+                                    |> libs/host:mic.read(mic: m, max: 480000)
+                                        | ok stale |> std/io:free(content: stale)
+                                        | empty
+                                        | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                     |> libs/canvas:frames(win: ov)
                                         ! frame f
                                             |> libs/canvas:draw.capture(f)
@@ -173,7 +173,8 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                                             |> libs/canvas:window.hide(win: ov)
-                                        | done ov2 |> libs/host:mic.hold(mic: m): holdst2
+                                        | done ov2 |> libs/canvas:window.close(win: ov2)
+                                            |> libs/host:mic.hold(mic: m): holdst2
                                             |> if (holdst2 != 0)
                                                 | then |> std/io:print.ln("mic hold err: {{ holdst2:d }}")
                                             |> libs/host:mic.read(mic: m, max: 480000)
@@ -196,19 +197,18 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                     |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                             | empty
                                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
-                                            |> libs/canvas:window.close(win: ov2)
                                 | err e |> std/io:print.ln("overlay err: {{ e:s }}")
                     ! remote-button r when r.button == 4 and r.down == 1
-                            |> libs/host:mic.resume(mic: m): resumest2
-                            |> if (resumest2 != 0)
-                                | then |> std/io:print.ln("mic resume err: {{ resumest2:d }}")
-                            |> libs/host:mic.read(mic: m, max: 480000)
-                                | ok stale |> std/io:free(content: stale)
-                                | empty
-                                | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                 | win ov |> libs/canvas:window.show(win: ov)
                                     |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                    |> libs/host:mic.resume(mic: m): resumest2
+                                    |> if (resumest2 != 0)
+                                        | then |> std/io:print.ln("mic resume err: {{ resumest2:d }}")
+                                    |> libs/host:mic.read(mic: m, max: 480000)
+                                        | ok stale |> std/io:free(content: stale)
+                                        | empty
+                                        | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                     |> libs/canvas:frames(win: ov)
                                         ! frame f
                                             |> libs/canvas:draw.capture(f)
@@ -242,7 +242,8 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             |> libs/canvas:window.hide(win: ov)
                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                                             |> libs/canvas:window.hide(win: ov)
-                                        | done ov2 |> libs/host:mic.hold(mic: m): holdst3
+                                        | done ov2 |> libs/canvas:window.close(win: ov2)
+                                            |> libs/host:mic.hold(mic: m): holdst3
                                             |> if (holdst3 != 0)
                                                 | then |> std/io:print.ln("mic hold err: {{ holdst3:d }}")
                                             |> libs/host:mic.read(mic: m, max: 480000)
@@ -265,7 +266,6 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                     |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                             | empty
                                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
-                                            |> libs/canvas:window.close(win: ov2)
                                 | err e |> std/io:print.ln("overlay err: {{ e:s }}")
                     ! tray-action ta when ta.tag == 1
                         |> libs/clay:init(width: 480.0, height: 360.0)
@@ -304,16 +304,16 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                 | then |> libs/canvas:draw.text(f, x: @round(rc.x), y: @round(rc.y), size: rc.fs, rc.r, rc.g, rc.b, rc.a, text: rc.tx)
                                                             | drained
                                                 ! hotkey h when h.key == 47 and h.down == 1
-                                                        |> libs/host:mic.resume(mic: m): resumest3
-                                                        |> if (resumest3 != 0)
-                                                            | then |> std/io:print.ln("mic resume err: {{ resumest3:d }}")
-                                                        |> libs/host:mic.read(mic: m, max: 480000)
-                                                            | ok stale |> std/io:free(content: stale)
-                                                            | empty
-                                                            | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                         |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                                             | win ov |> libs/canvas:window.show(win: ov)
                                                                 |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                                                |> libs/host:mic.resume(mic: m): resumest3
+                                                                |> if (resumest3 != 0)
+                                                                    | then |> std/io:print.ln("mic resume err: {{ resumest3:d }}")
+                                                                |> libs/host:mic.read(mic: m, max: 480000)
+                                                                    | ok stale |> std/io:free(content: stale)
+                                                                    | empty
+                                                                    | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                                 |> libs/canvas:frames(win: ov)
                                                                     ! frame f
                                                                         |> libs/canvas:draw.capture(f)
@@ -345,7 +345,8 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                     ! hotkey h2 when h2.key == 47 and h2.down == 0
                                                                         |> libs/canvas:window.hide(win: ov)
-                                                                    | done ov2 |> libs/host:mic.hold(mic: m): holdst4
+                                                                    | done ov2 |> libs/canvas:window.close(win: ov2)
+                                                                        |> libs/host:mic.hold(mic: m): holdst4
                                                                         |> if (holdst4 != 0)
                                                                             | then |> std/io:print.ln("mic hold err: {{ holdst4:d }}")
                                                                         |> libs/host:mic.read(mic: m, max: 480000)
@@ -368,21 +369,20 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                                 |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                         | empty
                                                                         | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
-                                                                        |> libs/canvas:window.close(win: ov2)
                                                             | err e |> std/io:print.ln("overlay err: {{ e:s }}")
                                                 ! hotkey h when h.key == 12 and h.down == 1
                                                     |> libs/host:quit()
                                                 ! remote-button r when r.button == 4 and r.down == 1
-                                                        |> libs/host:mic.resume(mic: m): resumest4
-                                                        |> if (resumest4 != 0)
-                                                            | then |> std/io:print.ln("mic resume err: {{ resumest4:d }}")
-                                                        |> libs/host:mic.read(mic: m, max: 480000)
-                                                            | ok stale |> std/io:free(content: stale)
-                                                            | empty
-                                                            | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                         |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                                             | win ov |> libs/canvas:window.show(win: ov)
                                                                 |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
+                                                                |> libs/host:mic.resume(mic: m): resumest4
+                                                                |> if (resumest4 != 0)
+                                                                    | then |> std/io:print.ln("mic resume err: {{ resumest4:d }}")
+                                                                |> libs/host:mic.read(mic: m, max: 480000)
+                                                                    | ok stale |> std/io:free(content: stale)
+                                                                    | empty
+                                                                    | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                                 |> libs/canvas:frames(win: ov)
                                                                     ! frame f
                                                                         |> libs/canvas:draw.capture(f)
@@ -416,7 +416,8 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         |> libs/canvas:window.hide(win: ov)
                                                                     ! remote-button r2 when r2.button == 4 and r2.down == 0
                                                                         |> libs/canvas:window.hide(win: ov)
-                                                                    | done ov2 |> libs/host:mic.hold(mic: m): holdst5
+                                                                    | done ov2 |> libs/canvas:window.close(win: ov2)
+                                                                        |> libs/host:mic.hold(mic: m): holdst5
                                                                         |> if (holdst5 != 0)
                                                                             | then |> std/io:print.ln("mic hold err: {{ holdst5:d }}")
                                                                         |> libs/host:mic.read(mic: m, max: 480000)
@@ -439,7 +440,6 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                                 |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                         | empty
                                                                         | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
-                                                                        |> libs/canvas:window.close(win: ov2)
                                                             | err e |> std/io:print.ln("overlay err: {{ e:s }}")
                                                 | done sw2 |> libs/canvas:window.close(win: sw2)
                                                         |> std/io:free(content: dict)
