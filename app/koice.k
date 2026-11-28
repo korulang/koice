@@ -159,18 +159,18 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                             |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                             |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                                             |> libs/canvas:window.hide(win: ov)
                                         | done ov2 |> libs/host:mic.hold(mic: m): holdst2
@@ -226,18 +226,18 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                             |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                             |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                                             |> libs/canvas:window.hide(win: ov)
                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
@@ -331,18 +331,18 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                                                         |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                                                         |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                                                        |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                     ! hotkey h2 when h2.key == 47 and h2.down == 0
                                                                         |> libs/canvas:window.hide(win: ov)
                                                                     | done ov2 |> libs/host:mic.hold(mic: m): holdst4
@@ -400,18 +400,18 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         |> libs/host:mic.level(mic: m, window: 1857) : lv10
                                                                         |> libs/host:mic.level(mic: m, window: 2030) : lv11
                                                                         |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                                                        |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 500.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 500.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 500.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 500.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                        |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 500.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 500.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                        |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                     ! hotkey h2 when h2.key == 47 and h2.down == 0
                                                                         |> libs/canvas:window.hide(win: ov)
                                                                     ! remote-button r2 when r2.button == 4 and r2.down == 0
