@@ -50,29 +50,37 @@ std/build:requires {
 const {
     REWRITE_CFG: "/Users/larsde/.config/koice/rewrite.json"
     REWRITE_URL: "https://openrouter.ai/api/v1/chat/completions"
-    REWRITE_SYSTEM: "You are a dictation post-processor. You receive raw speech-to-text output and return the cleaned text ready to paste at a cursor.\n\nRules:\n- Treat the transcript as acoustically noisy. When the literal transcript is incoherent or clearly unnatural, correct obvious homophones and near-homophones to the simplest coherent intended sentence.\n- Make the minimum substitution needed to restore meaning. Small function words and common words may change when acoustically close and strongly implied (example: 'where is this just a plane like local' -> 'Or is this just plain, like local?').\n- Fix punctuation and capitalization.\n- Remove filler words (um, uh, like, you know, basically) when they are fillers; keep 'like' when it is meaningful comparison or hesitation the speaker intended.\n- Resolve self-corrections: keep only the speaker's final intended wording.\n- Preserve names, numbers, technical terms, code tokens, and unusual words exactly unless the surrounding sentence makes the transcription error unmistakable.\n- Do not add content, commentary, or structure the speaker did not produce.\n- If no coherent correction is strongly implied, keep the original words rather than inventing a meaning.\n- Output ONLY the final text. No preamble, no quotes, no markdown, no explanation."
+    REWRITE_SYSTEM: "You are a dictation post-processor. You receive raw speech-to-text output and return the cleaned text ready to paste at a cursor.\n\nRules:\n- Treat the transcript as acoustically noisy. When the literal transcript is incoherent or clearly unnatural, correct obvious homophones and near-homophones to the simplest coherent intended sentence.\n- Apply a coherence test before changing any word. Read the sentence literally. If it is coherent as written, leave its wording alone: only punctuation, capitalization, and fillers may change. If it is incoherent, meaning it does not say anything a person would plausibly mean, repair it.\n- Incoherent input is the case to be decisive about. A transcript that cannot be understood has not been restored. Ask yourself what the speaker was actually saying, then write that sentence, choosing acoustically plausible words that make it mean something. Words may be re-segmented when the recording ran them together.\n  - 'the board meeting is next to stay' -> 'The board meeting is next Tuesday.'\n  - 'where is this just a plane like local' -> 'Or is this just plain, like local?'\n- Be conservative about coherent input. Never replace a word because a different word would read better, sound more professional, or be more precise. Register, slang, fragments, contractions, and deliberate repetition must survive unchanged.\n- Every substitution must be something a listener could plausibly have misheard. A 'better' word that the audio could not have produced is a rewrite, not a repair.\n- Make the minimum substitution needed to restore meaning. Small function words and common words may change when acoustically close and strongly implied.\n- Fix punctuation and capitalization.\n- Remove filler words (um, uh, like, you know, basically) when they are fillers, including at the start of a sentence; keep 'like' when it is meaningful comparison or hesitation the speaker intended.\n- Resolve self-corrections: keep only the speaker's final intended wording.\n- Preserve names, numbers, technical terms, code tokens, and unusual words exactly unless the surrounding sentence makes the transcription error unmistakable. Keep the speaker's casing on words that read like identifiers, flags, keys, or values; capitalization belongs only to the start of a sentence.\n- Read your own output back before returning it. If the result is not a complete, sensible sentence a person would plausibly say, the repair is unfinished: rebuild it from the readings the audio could plausibly have carried. A one-word homophone swap that leaves the sentence meaningless is not a repair. 'I don't know what the core prompt for the rewritor release' is still nonsense after 'rewritor' becomes 'rewrite'; the sentence needs reconstructing, not respelling.\n- Do not add content, commentary, or structure the speaker did not produce.\n- Output ONLY the final text. No preamble, no quotes, no markdown, no explanation."
 }
 
 tor rewrite { raw: string } -> string
 
-rewrite = std/io:read-file(path: REWRITE_CFG)
-    | not-found |> std/io:print.ln("rewrite: no config — raw") -> raw
-    | failed e |> std/io:print.ln("rewrite: config failed {{ e:s }} — raw") -> raw
-    | ok cfg |> std/json:get.string(json: cfg, key: "authorization")
-        | not-found |> std/io:print.ln("rewrite: no authorization — raw")
-            |> std/io:free(content: cfg) -> raw
-        | ok auth |> std/json:get.string(json: cfg, key: "model")
-            | not-found |> std/io:print.ln("rewrite: no model — raw")
-                |> std/io:free(content: cfg) -> raw
-            | ok model |> koru/ai:request.openai(model, prompt: raw, system: REWRITE_SYSTEM, max_tokens: 512, url: REWRITE_URL, allocator: null): req
-                |> koru/curl:post.with-headers(req.url, req.body, headers: &.{ .{ .name = "Authorization", .value = auth }, .{ .name = "Content-Type", .value = "application/json" } }, timeout_ms: 8000, allocator: null)
-                    | ok resp |> koru/ai:parse.openai(resp)
-                        | ok cleaned |> std/io:print.ln("rewrite: {{ cleaned.text:s }}")
-                            |> koru/curl:close(resp) |> koru/ai:free.request(req) |> std/io:free(content: cfg) -> cleaned.text
-                        | err e |> std/io:print.ln("rewrite: parse err {{ e.msg:s }} — raw")
-                            |> koru/curl:close(resp) |> koru/ai:free.request(req) |> std/io:free(content: cfg) -> raw
-                    | err e |> std/io:print.ln("rewrite: post err {{ e.msg:s }} — raw")
-                        |> koru/ai:free.request(req) |> std/io:free(content: cfg) -> raw
+// History is fetched first so it is a value the chain introduces, and freed on
+// every exit. Passing the previous dictations as completed turns (rather than
+// folding them into the system prompt) is what keeps the model from rewriting
+// text that is already on the page.
+rewrite = libs/host:history.messages
+    | err e |> std/io:print.ln("rewrite: history err {{ e:s }} — raw") -> raw
+    | ok hist |> std/io:print.ln("rewrite ctx: {{ hist:s }}") |> std/io:read-file(path: REWRITE_CFG)
+        | not-found |> std/io:print.ln("rewrite: no config — raw")
+            |> std/io:free(content: hist) -> raw
+        | failed e |> std/io:print.ln("rewrite: config failed {{ e:s }} — raw")
+            |> std/io:free(content: hist) -> raw
+        | ok cfg |> std/json:get.string(json: cfg, key: "authorization")
+            | not-found |> std/io:print.ln("rewrite: no authorization — raw")
+                |> std/io:free(content: cfg) |> std/io:free(content: hist) -> raw
+            | ok auth |> std/json:get.string(json: cfg, key: "model")
+                | not-found |> std/io:print.ln("rewrite: no model — raw")
+                    |> std/io:free(content: cfg) |> std/io:free(content: hist) -> raw
+                | ok model |> koru/ai:request.openai.ctx(model, prompt: raw, system: REWRITE_SYSTEM, history: hist, max_tokens: 512, url: REWRITE_URL, allocator: null): req
+                    |> koru/curl:post.with-headers(req.url, req.body, headers: &.{ .{ .name = "Authorization", .value = auth }, .{ .name = "Content-Type", .value = "application/json" } }, timeout_ms: 8000, allocator: null)
+                        | ok resp |> koru/ai:parse.openai(resp)
+                            | ok cleaned |> std/io:print.ln("rewrite: {{ cleaned.text:s }}")
+                                |> koru/curl:close(resp) |> koru/ai:free.request(req) |> std/io:free(content: cfg) |> std/io:free(content: hist) -> cleaned.text
+                            | err e |> std/io:print.ln("rewrite: parse err {{ e.msg:s }} — raw")
+                                |> koru/curl:close(resp) |> koru/ai:free.request(req) |> std/io:free(content: cfg) |> std/io:free(content: hist) -> raw
+                        | err e |> std/io:print.ln("rewrite: post err {{ e.msg:s }} — raw")
+                            |> koru/ai:free.request(req) |> std/io:free(content: cfg) |> std/io:free(content: hist) -> raw
 
 // dict.txt -> newline-separated keywords for needle biasing. The file is
 // one entry per line (same file the Dictionary window displays). Missing or
@@ -120,13 +128,21 @@ oshun:component(seed, spec) {
 
 koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle.cact")
 | ready eng |> libs/host:mic.start()
-    | live m |> libs/host:mic.hold(mic: m): holdst1
-        |> if (holdst1 != 0)
-            | then |> std/io:print.ln("mic hold err: {{ holdst1:d }}")
-        |> libs/host:mic.read(mic: m, max: 480000)
-            | ok stale |> std/io:free(content: stale)
-            | empty
-            | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
+    | live m
+        // Accessibility is the paste gate, and it fails silently: a re-signed
+        // build loses its TCC grant, AXIsProcessTrusted() just answers "no",
+        // and the transcript dies at the cursor. Ask once at startup so the
+        // missing grant is claimable BEFORE a dictation is lost.
+        |> libs/host:ax.trust.prompt
+            | trusted |> std/io:print.ln("trust: accessibility ok")
+            | denied |> std/io:print.ln("trust: accessibility DENIED — approve KOICE in System Settings > Privacy & Security > Accessibility")
+        // The unit stays running for the life of the process. AudioOutputUnitStart
+        // measured 263-296ms per press — 96-99% of key-down -> first-frame
+        // latency — because the input device has to wake from idle. Keeping the
+        // unit live costs one always-on capture and turns the press edge into
+        // show-only. mic.discard drops the idle ambient that accumulates in the
+        // ring between dictations, so a press still starts from silence.
+        |> libs/host:mic.discard(mic: m)
         |> libs/host:tray.new(title: "◉")
         | tray tr |> libs/host:tray.item(tray: tr, label: "Dictionary…", action: "dict", tag: 1)
             |> libs/host:tray.sep(tray: tr)
@@ -167,22 +183,18 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                         ! hotkey h when h.key == 47 and h.down == 1
                             |> libs/canvas:window.show(win: pill)
-                            |> libs/host:mic.resume(mic: m): resumest1
-                            |> if (resumest1 != 0)
-                                | then |> std/io:print.ln("mic resume err: {{ resumest1:d }}")
+                            |> libs/host:mic.discard(mic: m)
                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                             |> libs/canvas:window.hide(win: pill)
-                            |> libs/host:mic.hold(mic: m): holdst2
-                            |> if (holdst2 != 0)
-                                | then |> std/io:print.ln("mic hold err: {{ holdst2:d }}")
                             |> libs/host:mic.read(mic: m, max: 480000)
                             | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                     |> std/json:get.string(json, key: "text")
                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
                                         |> rewrite(raw: t): f
-                                            |> libs/host:paste.text(text: f)
+                                            |> libs/host:paste.spaced(text: f)
                                             | ok |> std/io:print.ln("paste: ok")
+                                                |> libs/host:history.push(raw: t, clean: f)
                                                 |> std/io:free(content: json)
                                                 |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
@@ -197,22 +209,18 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                         ! remote-button r when r.button == 4 and r.down == 1
                             |> libs/canvas:window.show(win: pill)
-                            |> libs/host:mic.resume(mic: m): resumest2
-                            |> if (resumest2 != 0)
-                                | then |> std/io:print.ln("mic resume err: {{ resumest2:d }}")
+                            |> libs/host:mic.discard(mic: m)
                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                             |> libs/canvas:window.hide(win: pill)
-                            |> libs/host:mic.hold(mic: m): holdst3
-                            |> if (holdst3 != 0)
-                                | then |> std/io:print.ln("mic hold err: {{ holdst3:d }}")
                             |> libs/host:mic.read(mic: m, max: 480000)
                             | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                     |> std/json:get.string(json, key: "text")
                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
                                         |> rewrite(raw: t): f
-                                            |> libs/host:paste.text(text: f)
+                                            |> libs/host:paste.spaced(text: f)
                                             | ok |> std/io:print.ln("paste: ok")
+                                                |> libs/host:history.push(raw: t, clean: f)
                                                 |> std/io:free(content: json)
                                                 |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
@@ -265,9 +273,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                                                 | win ov |> libs/canvas:window.show(win: ov)
                                                                     |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                                                    |> libs/host:mic.resume(mic: m): resumest3
-                                                                    |> if (resumest3 != 0)
-                                                                        | then |> std/io:print.ln("mic resume err: {{ resumest3:d }}")
+                                                                    |> libs/host:mic.discard(mic: m)
                                                                     |> libs/canvas:frames(win: ov)
                                                                         ! frame f
                                                                             |> libs/canvas:draw.capture(f)
@@ -300,17 +306,15 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
-                                                                            |> libs/host:mic.hold(mic: m): holdst4
-                                                                            |> if (holdst4 != 0)
-                                                                                | then |> std/io:print.ln("mic hold err: {{ holdst4:d }}")
                                                                             |> libs/host:mic.read(mic: m, max: 480000)
                                                                             | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                     |> std/json:get.string(json, key: "text")
                                                                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
                                                                                         |> rewrite(raw: t): f
-                                                                                            |> libs/host:paste.text(text: f)
+                                                                                            |> libs/host:paste.spaced(text: f)
                                                                                             | ok |> std/io:print.ln("paste: ok")
+                                                                                                |> libs/host:history.push(raw: t, clean: f)
                                                                                                 |> std/io:free(content: json)
                                                                                                 |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
@@ -330,9 +334,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                                                 | win ov |> libs/canvas:window.show(win: ov)
                                                                     |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
-                                                                    |> libs/host:mic.resume(mic: m): resumest4
-                                                                    |> if (resumest4 != 0)
-                                                                        | then |> std/io:print.ln("mic resume err: {{ resumest4:d }}")
+                                                                    |> libs/host:mic.discard(mic: m)
                                                                     |> libs/canvas:frames(win: ov)
                                                                         ! frame f
                                                                             |> libs/canvas:draw.capture(f)
@@ -367,17 +369,15 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
-                                                                            |> libs/host:mic.hold(mic: m): holdst5
-                                                                            |> if (holdst5 != 0)
-                                                                                | then |> std/io:print.ln("mic hold err: {{ holdst5:d }}")
                                                                             |> libs/host:mic.read(mic: m, max: 480000)
                                                                             | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
                                                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                     |> std/json:get.string(json, key: "text")
                                                                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
                                                                                         |> rewrite(raw: t): f
-                                                                                            |> libs/host:paste.text(text: f)
+                                                                                            |> libs/host:paste.spaced(text: f)
                                                                                             | ok |> std/io:print.ln("paste: ok")
+                                                                                                |> libs/host:history.push(raw: t, clean: f)
                                                                                                 |> std/io:free(content: json)
                                                                                                 |> std/io:free(content: pcm) |> std/io:free(content: kwc)
                                                                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
