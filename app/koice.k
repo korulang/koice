@@ -20,6 +20,7 @@ import libs/ui
 import oshun
 import libs/host
 import std/store
+import std/fs
 import libs/canvas
 import koru/needle
 import koru/ai
@@ -49,17 +50,47 @@ std/build:requires {
 // at ~510ms med / ~$0.00003 per dictation.
 const {
     REWRITE_CFG: "/Users/larsde/.config/koice/rewrite.json"
+    MODE_CFG: "/Users/larsde/.config/koice/mode.txt"
     REWRITE_URL: "https://openrouter.ai/api/v1/chat/completions"
     REWRITE_SYSTEM: "You are a dictation post-processor. You receive raw speech-to-text output and return the cleaned text ready to paste at a cursor.\n\nRules:\n- Treat the transcript as acoustically noisy. When the literal transcript is incoherent or clearly unnatural, correct obvious homophones and near-homophones to the simplest coherent intended sentence.\n- Apply a coherence test before changing any word. Read the sentence literally. If it is coherent as written, leave its wording alone: only punctuation, capitalization, and fillers may change. If it is incoherent, meaning it does not say anything a person would plausibly mean, repair it.\n- Incoherent input is the case to be decisive about. A transcript that cannot be understood has not been restored. Ask yourself what the speaker was actually saying, then write that sentence, choosing acoustically plausible words that make it mean something. Words may be re-segmented when the recording ran them together.\n  - 'the board meeting is next to stay' -> 'The board meeting is next Tuesday.'\n  - 'where is this just a plane like local' -> 'Or is this just plain, like local?'\n- Be conservative about coherent input. Never replace a word because a different word would read better, sound more professional, or be more precise. Register, slang, fragments, contractions, and deliberate repetition must survive unchanged.\n- Every substitution must be something a listener could plausibly have misheard. A 'better' word that the audio could not have produced is a rewrite, not a repair.\n- Make the minimum substitution needed to restore meaning. Small function words and common words may change when acoustically close and strongly implied.\n- Fix punctuation and capitalization.\n- Remove filler words (um, uh, like, you know, basically) when they are fillers, including at the start of a sentence; keep 'like' when it is meaningful comparison or hesitation the speaker intended.\n- Resolve self-corrections: keep only the speaker's final intended wording.\n- Preserve names, numbers, technical terms, code tokens, and unusual words exactly unless the surrounding sentence makes the transcription error unmistakable. Keep the speaker's casing on words that read like identifiers, flags, keys, or values; capitalization belongs only to the start of a sentence.\n- Read your own output back before returning it. If the result is not a complete, sensible sentence a person would plausibly say, the repair is unfinished: rebuild it from the readings the audio could plausibly have carried. A one-word homophone swap that leaves the sentence meaningless is not a repair. 'I don't know what the core prompt for the rewritor release' is still nonsense after 'rewritor' becomes 'rewrite'; the sentence needs reconstructing, not respelling.\n- Do not add content, commentary, or structure the speaker did not produce.\n- Output ONLY the final text. No preamble, no quotes, no markdown, no explanation."
+    REWRITE_SYSTEM_GENERAL: REWRITE_SYSTEM ++ "\n\nWork context: General dictation. Interpret ambiguous wording in the broadest ordinary sense; do not force technical vocabulary."
+    REWRITE_SYSTEM_TECHNICAL: REWRITE_SYSTEM ++ "\n\nWork context: Technical work — software, systems, models, debugging, APIs, and product decisions. Prefer the technically plausible reading, and preserve identifiers, tool names, protocol names, flags, and code-like tokens exactly when they are plausible."
+    REWRITE_SYSTEM_CHAT: REWRITE_SYSTEM ++ "\n\nWork context: Casual chat. Preserve informality, contractions, fragments, and the speaker's natural voice; make the smallest coherence repair needed."
+    REWRITE_SYSTEM_WRITING: REWRITE_SYSTEM ++ "\n\nWork context: Written prose. Prefer fluent grammar and punctuation, but preserve the speaker's intended register and do not professionalize wording that is coherent as spoken."
 }
 
 tor rewrite { raw: string } -> string
+tor rewrite-with { raw: string, system: string } -> string
+tor mode-system { mode: string<*> } -> string
+tor mode-system-chat { mode: string<*> } -> string
+tor mode-system-writing { mode: string<*> } -> string
+
+// The tray-selected work mode is durable app policy: a small file beside
+// rewrite.json, not a store row inside a void event arm. Pick one static
+// system prompt; no runtime string assembly or cloud-side mode shape.
+mode-system = if (mode == "technical")
+| then -> REWRITE_SYSTEM_TECHNICAL
+| else |> mode-system-chat(mode): sys -> sys
+
+mode-system-chat = if (mode == "chat")
+| then -> REWRITE_SYSTEM_CHAT
+| else |> mode-system-writing(mode): sys -> sys
+
+mode-system-writing = if (mode == "writing")
+| then -> REWRITE_SYSTEM_WRITING
+| else -> REWRITE_SYSTEM_GENERAL
+
+rewrite = std/io:read-file(path: MODE_CFG)
+    | ok mode |> mode-system(mode): system |> std/io:print.ln("mode: {{ mode:s }}") |> rewrite-with(raw, system): out
+        |> std/io:free(content: mode) -> out
+    | not-found |> std/io:print.ln("mode: general") |> rewrite-with(raw, system: REWRITE_SYSTEM_GENERAL): out -> out
+    | failed e |> std/io:print.ln("mode: read failed {{ e:s }} — general") |> rewrite-with(raw, system: REWRITE_SYSTEM_GENERAL): out -> out
 
 // History is fetched first so it is a value the chain introduces, and freed on
 // every exit. Passing the previous dictations as completed turns (rather than
 // folding them into the system prompt) is what keeps the model from rewriting
 // text that is already on the page.
-rewrite = libs/host:history.messages
+rewrite-with = libs/host:history.messages
     | err e |> std/io:print.ln("rewrite: history err {{ e:s }} — raw") -> raw
     | ok hist |> std/io:print.ln("rewrite ctx: {{ hist:s }}") |> std/io:read-file(path: REWRITE_CFG)
         | not-found |> std/io:print.ln("rewrite: no config — raw")
@@ -72,7 +103,7 @@ rewrite = libs/host:history.messages
             | ok auth |> std/json:get.string(json: cfg, key: "model")
                 | not-found |> std/io:print.ln("rewrite: no model — raw")
                     |> std/io:free(content: cfg) |> std/io:free(content: hist) -> raw
-                | ok model |> koru/ai:request.openai.ctx(model, prompt: raw, system: REWRITE_SYSTEM, history: hist, max_tokens: 512, url: REWRITE_URL, allocator: null): req
+                | ok model |> koru/ai:request.openai.ctx(model, prompt: raw, system, history: hist, max_tokens: 512, url: REWRITE_URL, allocator: null): req
                     |> koru/curl:post.with-headers(req.url, req.body, headers: &.{ .{ .name = "Authorization", .value = auth }, .{ .name = "Content-Type", .value = "application/json" } }, timeout_ms: 8000, allocator: null)
                         | ok resp |> koru/ai:parse.openai(resp)
                             | ok cleaned |> std/io:print.ln("rewrite: {{ cleaned.text:s }}")
@@ -145,6 +176,11 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
         |> libs/host:mic.discard(mic: m)
         |> libs/host:tray.new(title: "◉")
         | tray tr |> libs/host:tray.item(tray: tr, label: "Dictionary…", action: "dict", tag: 1)
+            |> libs/host:tray.sep(tray: tr)
+            |> libs/host:tray.item(tray: tr, label: "Work Mode: General", action: "mode.general", tag: 10)
+            |> libs/host:tray.item(tray: tr, label: "Work Mode: Technical", action: "mode.technical", tag: 11)
+            |> libs/host:tray.item(tray: tr, label: "Work Mode: Chat", action: "mode.chat", tag: 12)
+            |> libs/host:tray.item(tray: tr, label: "Work Mode: Writing", action: "mode.writing", tag: 13)
             |> libs/host:tray.sep(tray: tr)
             |> libs/host:tray.item(tray: tr, label: "Quit KOICE", action: "quit", tag: 2)
             |> libs/canvas:remote.watch
@@ -398,6 +434,22 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                     | not-found |> std/io:print.ln("dict.txt not found")
                                     | failed e |> std/io:print.ln("dict read err: {{ e:s }}")
                                 | err ce |> std/io:print.ln("clay init err: {{ ce:s }}")
+                        ! tray-action ta when ta.tag == 10
+                            |> std/fs:write-file(path: MODE_CFG, content: "general")
+                                | written |> libs/host:tray.title(tray: tr, title: "◉ G") |> std/io:print.ln("mode: general")
+                                | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
+                        ! tray-action ta when ta.tag == 11
+                            |> std/fs:write-file(path: MODE_CFG, content: "technical")
+                                | written |> libs/host:tray.title(tray: tr, title: "◉ T") |> std/io:print.ln("mode: technical")
+                                | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
+                        ! tray-action ta when ta.tag == 12
+                            |> std/fs:write-file(path: MODE_CFG, content: "chat")
+                                | written |> libs/host:tray.title(tray: tr, title: "◉ C") |> std/io:print.ln("mode: chat")
+                                | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
+                        ! tray-action ta when ta.tag == 13
+                            |> std/fs:write-file(path: MODE_CFG, content: "writing")
+                                | written |> libs/host:tray.title(tray: tr, title: "◉ W") |> std/io:print.ln("mode: writing")
+                                | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
                         ! tray-action ta when ta.tag == 2
                             |> libs/host:quit()
                         ! hotkey h when h.key == 12 and h.down == 1
