@@ -22,7 +22,7 @@ import libs/host
 import std/store
 import std/fs
 import libs/canvas
-import koru/needle
+import koru/stt
 import koru/ai
 import koru/curl
 import std/io
@@ -51,6 +51,8 @@ std/build:requires {
 const {
     REWRITE_CFG: "/Users/larsde/.config/koice/rewrite.json"
     MODE_CFG: "/Users/larsde/.config/koice/mode.txt"
+    ENGINE_CFG: "/Users/larsde/.config/koice/engine.txt"
+    REWRITE_TXT: "/Users/larsde/.config/koice/rewrite.txt"
     REWRITE_URL: "https://openrouter.ai/api/v1/chat/completions"
     REWRITE_SYSTEM: "You are a dictation post-processor. You receive raw speech-to-text output and return the cleaned text ready to paste at a cursor.\n\nRules:\n- Treat the transcript as acoustically noisy. When the literal transcript is incoherent or clearly unnatural, correct obvious homophones and near-homophones to the simplest coherent intended sentence.\n- Apply a coherence test before changing any word. Read the sentence literally. If it is coherent as written, leave its wording alone: only punctuation, capitalization, and fillers may change. If it is incoherent, meaning it does not say anything a person would plausibly mean, repair it.\n- Incoherent input is the case to be decisive about. A transcript that cannot be understood has not been restored. Ask yourself what the speaker was actually saying, then write that sentence, choosing acoustically plausible words that make it mean something. Words may be re-segmented when the recording ran them together.\n  - 'the board meeting is next to stay' -> 'The board meeting is next Tuesday.'\n  - 'where is this just a plane like local' -> 'Or is this just plain, like local?'\n- Be conservative about coherent input. Never replace a word because a different word would read better, sound more professional, or be more precise. Register, slang, fragments, contractions, and deliberate repetition must survive unchanged.\n- Every substitution must be something a listener could plausibly have misheard. A 'better' word that the audio could not have produced is a rewrite, not a repair.\n- Make the minimum substitution needed to restore meaning. Small function words and common words may change when acoustically close and strongly implied.\n- Fix punctuation and capitalization.\n- Remove filler words (um, uh, like, you know, basically) when they are fillers, including at the start of a sentence; keep 'like' when it is meaningful comparison or hesitation the speaker intended.\n- Resolve self-corrections: keep only the speaker's final intended wording.\n- Preserve names, numbers, technical terms, code tokens, and unusual words exactly unless the surrounding sentence makes the transcription error unmistakable. Keep the speaker's casing on words that read like identifiers, flags, keys, or values; capitalization belongs only to the start of a sentence.\n- Read your own output back before returning it. If the result is not a complete, sensible sentence a person would plausibly say, the repair is unfinished: rebuild it from the readings the audio could plausibly have carried. A one-word homophone swap that leaves the sentence meaningless is not a repair. 'I don't know what the core prompt for the rewritor release' is still nonsense after 'rewritor' becomes 'rewrite'; the sentence needs reconstructing, not respelling.\n- Do not add content, commentary, or structure the speaker did not produce.\n- Output ONLY the final text. No preamble, no quotes, no markdown, no explanation."
     REWRITE_SYSTEM_GENERAL: REWRITE_SYSTEM ++ "\n\nWork context: General dictation. Interpret ambiguous wording in the broadest ordinary sense; do not force technical vocabulary."
@@ -60,6 +62,8 @@ const {
 }
 
 tor rewrite { raw: string } -> string
+tor rewrite-do { raw: string } -> string
+tor rewrite-flag { flag: string<*>, raw: string } -> string
 tor rewrite-with { raw: string, system: string } -> string
 tor mode-system { mode: string<*> } -> string
 tor mode-system-chat { mode: string<*> } -> string
@@ -80,7 +84,18 @@ mode-system-writing = if (mode == "writing")
 | then -> REWRITE_SYSTEM_WRITING
 | else -> REWRITE_SYSTEM_GENERAL
 
-rewrite = std/io:read-file(path: MODE_CFG)
+// rewrite.txt containing exactly "off" skips the cloud pass entirely — the
+// raw transcript is what gets pasted. Absent or any other content = on.
+rewrite = std/io:read-file(path: REWRITE_TXT)
+    | ok flag |> rewrite-flag(flag, raw): out |> std/io:free(content: flag) -> out
+    | not-found |> rewrite-do(raw): out -> out
+    | failed _ |> rewrite-do(raw): out -> out
+
+rewrite-flag = if (flag == "off")
+| then -> raw
+| else |> rewrite-do(raw): out -> out
+
+rewrite-do = std/io:read-file(path: MODE_CFG)
     | ok mode |> mode-system(mode): system |> std/io:print.ln("mode: {{ mode:s }}") |> rewrite-with(raw, system): out
         |> std/io:free(content: mode) -> out
     | not-found |> std/io:print.ln("mode: general") |> rewrite-with(raw, system: REWRITE_SYSTEM_GENERAL): out -> out
@@ -124,6 +139,15 @@ dictkw = std/io:read-file(path: "/Users/larsde/src/koice/dict.txt")
     | not-found -> ""
     | failed _ -> ""
 
+// engine.txt picks the STT engine per dictation (whistle|nano|both, optional
+// -verbatim suffix) — read fresh each press so switching needs no restart.
+tor engine-name {} -> string<std/io:allocated!>
+
+engine-name = std/io:read-file(path: ENGINE_CFG)
+    | ok c -> c
+    | not-found -> "both"
+    | failed _ -> "both"
+
 // Gallery-look spec for the Dictionary window — spec rows expanded to
 // view rows per frame, clay solves, emit draws. Same machinery as
 // clay/tests/gallery_comp.k: markup inside oshun:component, the emit
@@ -157,7 +181,7 @@ oshun:component(seed, spec) {
 }
 
 
-koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle.cact")
+koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle.cact", cohere: "/Users/larsde/.cache/cohere-metal/nano")
 | ready eng |> libs/host:mic.start()
     | live m
         // Accessibility is the paste gate, and it fails silently: a re-signed
@@ -223,7 +247,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                         ! hotkey h2 when h2.key == 47 and h2.down == 0
                             |> libs/canvas:window.hide(win: pill)
                             |> libs/host:mic.read(mic: m, max: 480000)
-                            | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
+                            | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                     |> std/json:get.string(json, key: "text")
                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
@@ -232,15 +256,15 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             | ok |> std/io:print.ln("paste: ok")
                                                 |> libs/host:history.push(raw: t, clean: f)
                                                 |> std/io:free(content: json)
-                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                 |> std/io:free(content: json)
-                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                     | not-found |> std/io:print.ln("no text in result")
                                         |> std/io:free(content: json)
-                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                 | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                             | empty
                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                         ! remote-button r when r.button == 4 and r.down == 1
@@ -249,7 +273,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                             |> libs/canvas:window.hide(win: pill)
                             |> libs/host:mic.read(mic: m, max: 480000)
-                            | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
+                            | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                     |> std/json:get.string(json, key: "text")
                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
@@ -258,15 +282,15 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                             | ok |> std/io:print.ln("paste: ok")
                                                 |> libs/host:history.push(raw: t, clean: f)
                                                 |> std/io:free(content: json)
-                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                 |> std/io:free(content: json)
-                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                     | not-found |> std/io:print.ln("no text in result")
                                         |> std/io:free(content: json)
-                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                 | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                             | empty
                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                         ! tray-action ta when ta.tag == 1
@@ -343,7 +367,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
                                                                             |> libs/host:mic.read(mic: m, max: 480000)
-                                                                            | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
+                                                                            | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                     |> std/json:get.string(json, key: "text")
                                                                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
@@ -352,15 +376,15 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                                             | ok |> std/io:print.ln("paste: ok")
                                                                                                 |> libs/host:history.push(raw: t, clean: f)
                                                                                                 |> std/io:free(content: json)
-                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                                                                 |> std/io:free(content: json)
-                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                                     | not-found |> std/io:print.ln("no text in result")
                                                                                         |> std/io:free(content: json)
-                                                                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                                 | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                             | empty
                                                                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                                 | err e |> std/io:print.ln("overlay err: {{ e:s }}")
@@ -406,7 +430,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
                                                                             |> libs/host:mic.read(mic: m, max: 480000)
-                                                                            | ok pcm |> dictkw(): kwc |> koru/needle:transcribe(eng, pcm, language: "en", keywords: kwc)
+                                                                            | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                     |> std/json:get.string(json, key: "text")
                                                                                     | ok t |> std/io:print.ln("transcript: {{ t:s }}")
@@ -415,15 +439,15 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                                             | ok |> std/io:print.ln("paste: ok")
                                                                                                 |> libs/host:history.push(raw: t, clean: f)
                                                                                                 |> std/io:free(content: json)
-                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                                             | err e |> std/io:print.ln("paste err: {{ e:s }}")
                                                                                                 |> std/io:free(content: json)
-                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                                |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                                     | not-found |> std/io:print.ln("no text in result")
                                                                                         |> std/io:free(content: json)
-                                                                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                        |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                                 | err e |> std/io:print.ln("transcribe err: {{ e:s }}")
-                                                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc)
+                                                                                    |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                                                                             | empty
                                                                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
                                                                 | err e |> std/io:print.ln("overlay err: {{ e:s }}")
@@ -459,7 +483,7 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:hotkey.unwatch(hk: hk2)
                             |> libs/host:mic.stop(mic: m)
                             |> libs/host:tray.remove(tray: tr)
-                            |> koru/needle:unload(eng)
+                            |> koru/stt:unload(eng)
                             |> std/io:print.ln("dictate: clean shutdown")
                     | err e |> libs/canvas:window.close(win: pill)
                         |> std/io:print.ln("watch err: {{ e:s }}")
@@ -468,4 +492,4 @@ koru/needle:load(path: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
             | err e |> std/io:print.ln("overlay err: {{ e:s }}")
         | err e |> std/io:print.ln("tray err: {{ e:s }}")
     | err st |> std/io:print.ln("mic err: {{ st:d }}")
-| err e |> std/io:print.ln("needle err: {{ e:s }}")
+| err e |> std/io:print.ln("stt err: {{ e:s }}")
