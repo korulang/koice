@@ -210,8 +210,8 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
             |> libs/canvas:remote.watch
             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
             | win pill |> libs/canvas:window.clear.color(win: pill, r: 0.07, g: 0.06, b: 0.11)
-                |> libs/host:hotkey.watch(key: 49, mods: 6144)
-                | watching hk1 |> libs/host:hotkey.watch(key: 12, mods: 6144)
+                |> libs/host:mods.watch(bits: 8519680)
+                | chording hk1 |> libs/host:hotkey.watch(key: 12, mods: 6144)
                     | watching hk2 |> libs/canvas:frames(win: pill, persistent: 1)
                         ! frame f
                             |> libs/canvas:draw.capture(f)
@@ -241,10 +241,10 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
                             |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                             |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                        ! hotkey h when h.key == 49 and h.down == 1
+                        ! hotkey h when h.key == 0 and h.down == 1
                             |> libs/canvas:window.show(win: pill)
                             |> libs/host:mic.discard(mic: m)
-                        ! hotkey h2 when h2.key == 49 and h2.down == 0
+                        ! hotkey h2 when h2.key == 0 and h2.down == 0
                             |> libs/canvas:window.hide(win: pill)
                             |> libs/host:mic.read(mic: m, max: 480000)
                             | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
@@ -329,7 +329,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                 ! cmd rc |> if (rc.kind == 3)
                                                                     | then |> libs/canvas:draw.text(f, x: @round(rc.x), y: @round(rc.y), size: rc.fs, rc.r, rc.g, rc.b, rc.a, text: rc.tx)
                                                                 | drained
-                                                    ! hotkey h when h.key == 49 and h.down == 1
+                                                    ! hotkey h when h.key == 0 and h.down == 1
                                                             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
                                                                 | win ov |> libs/canvas:window.show(win: ov)
                                                                     |> libs/canvas:window.clear.color(win: ov, r: 0.07, g: 0.06, b: 0.11)
@@ -363,7 +363,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                             |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
                                                                             |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
                                                                             |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        ! hotkey h2 when h2.key == 49 and h2.down == 0
+                                                                        ! hotkey h2 when h2.key == 0 and h2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
                                                                             |> libs/host:mic.read(mic: m, max: 480000)
@@ -424,7 +424,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                             |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
                                                                             |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
                                                                             |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                        ! hotkey h2 when h2.key == 49 and h2.down == 0
+                                                                        ! hotkey h2 when h2.key == 0 and h2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
@@ -479,7 +479,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                         ! hotkey h when h.key == 12 and h.down == 1
                             |> libs/host:quit()
                         | done pill2 |> libs/canvas:window.close(win: pill2)
-                            |> libs/host:hotkey.unwatch(hk: hk1)
+                            |> libs/host:mods.unwatch(chord: hk1)
                             |> libs/host:hotkey.unwatch(hk: hk2)
                             |> libs/host:mic.stop(mic: m)
                             |> libs/host:tray.remove(tray: tr)
