@@ -39,50 +39,14 @@ install location or identity when needed:
 
 ## Hotkey
 
-KOICE itself listens for **Ctrl+Option+Space** as hold-to-talk and
-**Ctrl+Option+Q** to quit.
+KOICE listens directly for **FN+Shift** as hold-to-talk through oshun's
+modifier-chord watcher. Either key-down order forms the chord; releasing either
+side ends it. **Ctrl+Option+Q** quits.
 
-For a bottom-left **FN+Shift** chord, use Karabiner-Elements to emit
-Ctrl+Option+Space. The working shape is `simultaneous`, not a one-directional
-modifier match, so either key order forms the same chord:
-
-```json
-{
-  "type": "basic",
-  "from": {
-    "simultaneous": [
-      { "key_code": "fn" },
-      { "key_code": "left_shift" }
-    ],
-    "simultaneous_options": {
-      "detect_key_down_uninterruptedly": true,
-      "key_down_order": "insensitive",
-      "key_up_order": "insensitive",
-      "key_up_when": "any"
-    },
-    "modifiers": { "optional": ["any"] }
-  },
-  "parameters": {
-    "basic.simultaneous_threshold_milliseconds": 500
-  },
-  "to": [
-    {
-      "key_code": "spacebar",
-      "modifiers": ["left_control", "left_option"]
-    }
-  ]
-}
-```
-
-Two macOS/Karabiner details matter:
-
-- Karabiner's user-space `Karabiner-Core-Service` and
-  `karabiner_console_user_server` agents must be running; the root daemon alone
-  does not apply the user configuration.
-- The keyboard device must not be ignored in the selected Karabiner profile.
-
-When the simultaneous rule matches, FN is consumed as part of the chord rather
-than falling through to macOS's globe-key action.
+No Karabiner translation layer is required. Modifier-only chords are not Carbon
+hotkeys, so KOICE watches the modifier state instead of asking another tool to
+synthesize a conventional hotkey. Karabiner experiments from earlier builds are
+legacy setup, not the current architecture.
 
 ## Runtime files
 
