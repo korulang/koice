@@ -1,0 +1,13 @@
+{
+  "name": "koice",
+  "palette": {
+    "base": "#11111b",
+    "text": "#cdd6f4",
+    "surface": "#313244",
+    "accent": "#a6e3a1"
+  },
+  "background": null,
+  "sound": "A",
+  "glyph": "◆",
+  "avatar": null
+}

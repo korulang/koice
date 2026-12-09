@@ -1,5 +1,11 @@
 # KOICE — the ideal dictation experience
 
+Read-many, write-rarely. Two clocks apply here: this scene is slow and
+sticky; the existing implementation is fast and live. Scouts receive the
+ideal-user shape, never this file as a substitute for judging the product in
+use. The scene condenses from the membrane and is tended only when a durable
+belief about the product moves.
+
 This is the north-star artifact KOICE gaps close against. It describes the
 experience as it should feel and the oracle that can say no. Implementation
 notes belong elsewhere; this file is allowed to demand things the current
