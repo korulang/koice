@@ -210,7 +210,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
             |> libs/canvas:remote.watch
             |> libs/canvas:window.overlay(width: 140, height: 32, radius: 10.0)
             | win pill |> libs/canvas:window.clear.color(win: pill, r: 0.07, g: 0.06, b: 0.11)
-                |> libs/host:hotkey.watch(key: 49, mods: 2048)
+                |> libs/host:hotkey.watch(key: 49, mods: 6144)
                 | watching hk1 |> libs/host:hotkey.watch(key: 12, mods: 6144)
                     | watching hk2 |> libs/canvas:frames(win: pill, persistent: 1)
                         ! frame f
