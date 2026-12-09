@@ -55,7 +55,7 @@ The application reads these files fresh where applicable:
 - `~/.config/koice/rewrite.json` — optional OpenRouter authorization/model
 - `~/.config/koice/mode.txt` — rewrite work mode, written by the tray menu
 - `~/.config/koice/engine.txt` — `whistle`, `nano`, or `both`
-- `dict.txt` — newline-separated vocabulary biasing terms (currently read from the source checkout)
+- `dict.txt` — newline-separated user lexicon terms (currently read from the source checkout); plain lines are canonical-only, while `Canonical | alias, alias` declares exact mishearings such as `KOICE | Cois, Coise`
 
 Absent rewrite configuration is not fatal: dictation falls back to the raw
 transcript. That fallback is deliberate; words landing at the cursor is the
