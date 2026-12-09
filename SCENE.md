@@ -143,8 +143,10 @@ until the seam exists.
 
 ## Builder and participant requirements
 
-KOICE is currently macOS-native by design, not by accident. A participant who
-wants to build or port it needs to understand which layers are load-bearing:
+KOICE currently runs only on macOS, but that is a starting constraint, not the
+end goal. Koru and its adjacent libraries are meant to be cross-platform. A
+participant who wants to build or port KOICE needs to understand which layers
+are load-bearing:
 
 - **Build host:** macOS with `koruc`, the sibling `koru`, `koru-libs`, and
   `oshun` checkouts, plus the native speech libraries and model artifacts
@@ -155,8 +157,8 @@ wants to build or port it needs to understand which layers are load-bearing:
   but every participant must know which boundary they are standing at —
   application flow in `app/koice.k`, macOS host surface in oshun, speech
   engines in `koru-libs/stt`, or language/toolchain behavior in koru.
-- **Portability seam:** Linux or Windows support is not a rewrite of KOICE's
-  ideal; it is a port of the host surface behind the same obligations —
+- **Portability seam:** Linux or Windows support is a destination, not an
+  exception — a port of the host surface behind the same obligations —
   capture, overlay, modifier chord, paste, clipboard custody, and permission
   honesty. A port that loses those invariants is not KOICE.
 - **Downstream help wanted:** packaging, signing/notarization, first-run

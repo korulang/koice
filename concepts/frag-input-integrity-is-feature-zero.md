@@ -25,3 +25,12 @@ the product is broadly consumer-ready if the repository itself tells the truth:
 the ideal is explicit, current gaps are explicit, verification is executable,
 and a change can be judged without Lars narrating the context. Participation is
 legible-workshop-first, consumer-product-second.
+
+## Evolution — cross-platform intent, 2026-12-09
+
+Input integrity is not a macOS value; it is the portable product contract.
+macOS is only the first host surface. Koru and its adjacent libraries aim to be
+cross-platform, so Linux and Windows ports are legitimate destinations when they
+preserve the same obligations. A port that loses capture honesty, modifier
+honesty, paste serialization, clipboard custody, or permission honesty is not a
+KOICE port, regardless of how much code it shares.
