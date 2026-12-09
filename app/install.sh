@@ -19,8 +19,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP="/Users/larsde/Applications/KOICE.app"
-IDENTITY="KOICE Local Signing"
+APP="${KOICE_APP:-$HOME/Applications/KOICE.app}"
+IDENTITY="${KOICE_SIGNING_IDENTITY:-KOICE Local Signing}"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 
 if ! security find-identity -p codesigning "$KEYCHAIN" 2>/dev/null | grep -q "$IDENTITY"; then

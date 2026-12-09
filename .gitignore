@@ -15,3 +15,8 @@ app/.zig-cache
 **/compiler_env.json
 **/program.ast.json
 app/KOICE.app/
+**/a.out
+**/__pycache__/
+**/*.pyc
+rewrite/results/outputs/
+rewrite/results/run_ctx.log
