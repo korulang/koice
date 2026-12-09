@@ -34,6 +34,10 @@ koruc build koice.k
 
 echo "==> install binary into bundle"
 cp a.out "$APP/Contents/MacOS/KOICE"
+# KOICE.bin is a stale artifact from the original packaging — a second
+# Mach-O in the bundle that TCC tracks as its own client and grants
+# Accessibility to separately from the real executable.
+rm -f "$APP/Contents/MacOS/KOICE.bin"
 
 echo "==> sign with stable identity"
 codesign --force --sign "$IDENTITY" "$APP"
