@@ -141,6 +141,30 @@ until the seam exists.
 - A settings application before the core input transaction is trustworthy.
 - Hiding failure behind retries that can duplicate user text.
 
+## Builder and participant requirements
+
+KOICE is currently macOS-native by design, not by accident. A participant who
+wants to build or port it needs to understand which layers are load-bearing:
+
+- **Build host:** macOS with `koruc`, the sibling `koru`, `koru-libs`, and
+  `oshun` checkouts, plus the native speech libraries and model artifacts
+  required by `koru-libs/stt`.
+- **Runtime host:** macOS AppKit, CoreAudio/AUHAL, NSPasteboard, CGEvent,
+  Accessibility/TCC, and a Metal-capable overlay path.
+- **Required participant knowledge:** no one needs to know the whole system,
+  but every participant must know which boundary they are standing at —
+  application flow in `app/koice.k`, macOS host surface in oshun, speech
+  engines in `koru-libs/stt`, or language/toolchain behavior in koru.
+- **Portability seam:** Linux or Windows support is not a rewrite of KOICE's
+  ideal; it is a port of the host surface behind the same obligations —
+  capture, overlay, modifier chord, paste, clipboard custody, and permission
+  honesty. A port that loses those invariants is not KOICE.
+- **Downstream help wanted:** packaging, signing/notarization, first-run
+  onboarding, input-device recovery, paste serialization, installer/download
+  flow, support diagnostics, and eventually platform ports are all legitimate
+  participation surfaces. They are not secondary work; they are how the core
+  becomes usable by other people.
+
 ## Current known gaps
 
 These are hypotheses to measure, not verdicts:
