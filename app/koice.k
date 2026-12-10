@@ -68,6 +68,9 @@ tor rewrite-with { raw: string, system: string } -> string
 tor mode-system { mode: string<*> } -> string
 tor mode-system-chat { mode: string<*> } -> string
 tor mode-system-writing { mode: string<*> } -> string
+tor mode-write { mode: string }
+| written
+| failed string
 
 // The tray-selected work mode is durable app policy: a small file beside
 // rewrite.json, not a store row inside a void event arm. Pick one static
@@ -83,6 +86,12 @@ mode-system-chat = if (mode == "chat")
 mode-system-writing = if (mode == "writing")
 | then -> REWRITE_SYSTEM_WRITING
 | else -> REWRITE_SYSTEM_GENERAL
+
+// Mode mutation is a tor, not an inline event-arm file write: module constants
+// belong inside the callable surface, and tray arms dispatch through it.
+mode-write = std/fs:write-file(path: MODE_CFG, content: mode)
+| written => written
+| failed e => failed e
 
 // rewrite.txt containing exactly "off" skips the cloud pass entirely — the
 // raw transcript is what gets pasted. Absent or any other content = on.
@@ -246,7 +255,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:mic.discard(mic: m)
                         ! hotkey h2 when h2.key == 0 and h2.down == 0
                             |> libs/canvas:window.hide(win: pill)
-                            |> libs/host:mic.read(mic: m, max: 480000)
+                            |> libs/host:mic.read(mic: m, max: 1440000)
                             | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                     |> std/json:get.string(json, key: "text")
@@ -272,7 +281,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:mic.discard(mic: m)
                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                             |> libs/canvas:window.hide(win: pill)
-                            |> libs/host:mic.read(mic: m, max: 480000)
+                            |> libs/host:mic.read(mic: m, max: 1440000)
                             | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                     |> std/json:get.string(json, key: "text")
@@ -366,7 +375,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         ! hotkey h2 when h2.key == 0 and h2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
-                                                                            |> libs/host:mic.read(mic: m, max: 480000)
+                                                                            |> libs/host:mic.read(mic: m, max: 1440000)
                                                                             | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                     |> std/json:get.string(json, key: "text")
@@ -429,7 +438,7 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
-                                                                            |> libs/host:mic.read(mic: m, max: 480000)
+                                                                            |> libs/host:mic.read(mic: m, max: 1440000)
                                                                             | ok pcm |> dictkw(): kwc |> engine-name(): engine |> koru/stt:transcribe(eng, engine, pcm, language: "en", keywords: kwc, dict: kwc)
                                                                                 | ok json |> std/io:print.ln("result: {{ json:s }}")
                                                                                     |> std/json:get.string(json, key: "text")
@@ -459,19 +468,19 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                     | failed e |> std/io:print.ln("dict read err: {{ e:s }}")
                                 | err ce |> std/io:print.ln("clay init err: {{ ce:s }}")
                         ! tray-action ta when ta.tag == 10
-                            |> std/fs:write-file(path: MODE_CFG, content: "general")
+                            |> mode-write(mode: "general")
                                 | written |> libs/host:tray.title(tray: tr, title: "◉ G") |> std/io:print.ln("mode: general")
                                 | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
                         ! tray-action ta when ta.tag == 11
-                            |> std/fs:write-file(path: MODE_CFG, content: "technical")
+                            |> mode-write(mode: "technical")
                                 | written |> libs/host:tray.title(tray: tr, title: "◉ T") |> std/io:print.ln("mode: technical")
                                 | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
                         ! tray-action ta when ta.tag == 12
-                            |> std/fs:write-file(path: MODE_CFG, content: "chat")
+                            |> mode-write(mode: "chat")
                                 | written |> libs/host:tray.title(tray: tr, title: "◉ C") |> std/io:print.ln("mode: chat")
                                 | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
                         ! tray-action ta when ta.tag == 13
-                            |> std/fs:write-file(path: MODE_CFG, content: "writing")
+                            |> mode-write(mode: "writing")
                                 | written |> libs/host:tray.title(tray: tr, title: "◉ W") |> std/io:print.ln("mode: writing")
                                 | failed e |> std/io:print.ln("mode write err: {{ e:s }}")
                         ! tray-action ta when ta.tag == 2
