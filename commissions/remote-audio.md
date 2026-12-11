@@ -195,3 +195,74 @@ Open implementation questions for the koice.k streaming rework:
    materializes progressively during the press.
 6. Pill truth: compute RMS of drained remote chunks and feed the
    waveform bars instead of mic.level when remote capture is active.
+
+
+## HANDOFF — 2026-12-11 end of session, everything a fresh session needs
+
+### What is PROVEN and committed (do not re-verify)
+
+- Remote-mic dictation works end-to-end: kitchen/bedroom, AKG
+  physically unplugged, clean transcriptions pasted. This is fact.
+- oshun committed: remote.mark/remote.read host verbs (faucet offset,
+  max-quality AudioConverter 48k s16 -> 16k f32, stream-quiet drain
+  500ms quiet / 5s cap).
+- koice committed: remote button reads faucet; hotkey stays on AUHAL.
+- siri_mic_bridge committed: flush-per-frame + `--follow <path>` mode
+  (tail -f into pipe is block-buffered stdio — the latency thief;
+  short presses never even emerged through it).
+- Follow mode VERIFIED mechanically: injection test decoded 19200
+  bytes from appended audio lines on a user-owned copy.
+
+### The live debugging state (where the session ended)
+
+- Packetlogger capture: fresh root instance running (pid varies),
+  writing /tmp/omni_hci_capture.txt via omni_mic_capture.sh.
+- Follow bridge: `siri_mic_bridge C08PGGDL2330 0x36 --follow
+  /tmp/omni_hci_capture.txt >> /tmp/remote_mic_faucet.pcm` running.
+- KOICE running with logging (`open --stdout /tmp/koice.log`).
+
+### THE OPEN PROBLEM — audio flow is conditional, mechanism unknown
+
+Timeline evidence: audio frames flowed reliably earlier in the day
+(GoatRemote was running). After a capture restart storm (zombie
+packetlogger with wrong flags contended for the HCI interface —
+lesson: always `sudo pkill -9 -f packetlogger` before restarting),
+audio stopped entirely. 150 frames appeared in ONE window immediately
+after launching GoatRemote — then nothing since. Hypothesis ranking:
+1. GoatRemote (NOT macOS HOGP as the membrane fragment claims)
+   subscribes the remote's audio CCCD — and perhaps only when it sees
+   the remote CONNECT. Test: toggle Bluetooth off/on with GoatRemote
+   running, then press — the untested decisive experiment.
+2. The audio subscription is fragile/expiring in some other way.
+KEY CORRECTION CANDIDATE for frag-siri-remote-mic-needs-non-apple-ble:
+the claim that activation is unnecessary because macOS subscribes at
+connect is IN DOUBT — today's evidence points at GoatRemote being the
+subscriber. If confirmed: either reimplement the subscribe write
+ourselves (it IS a simple ATT write IF the remote accepts it from a
+connected central — the write path was measured dead for HID reports
+but CCCD subscribe is a different operation, possibly untested!) or
+accept GoatRemote as infrastructure. THIS IS THE CRITICAL QUESTION.
+
+### Debugging traps already burned (do not re-step)
+
+- Zombie packetloggers contend invisibly — pkill -9 before capture.
+- tail -f into pipe = block buffering = seconds of fake latency.
+- Bridge buffered stdout until process exit (fixed, committed).
+- Measurement windows over chat lag: use the continuous-monitor
+  pattern (`/tmp/wire_monitor.log` shape), never synchronized GO.
+- stat -f%z is BSD syntax — the devin shell is GNU-ish; use ls -la awk.
+- PacketLogger GUI binary in Contents/MacOS is NOT the CLI; the CLI is
+  Contents/Resources/packetlogger — `convert -s -f nhdr`.
+- Capture device labels: serial C08PGGDL2330 appears once connection
+  is known; fresh captures may label by MAC until then.
+
+### Immediate next actions for the fresh session
+
+1. Bluetooth toggle test (Lars, physical) with monitor running —
+   settles the GoatRemote-subscription question.
+2. If audio flows: verify faucet fills within milliseconds (follow
+   bridge now unbuffered), then measure true release-to-paste latency.
+3. Then the KOICE-level work already specified: streaming per-frame
+   drain (six pinned questions above), pill truth, launchd residency.
+4. Rewrite dictionary: 'KOICE' keeps transcribing as 'coys' — the
+   rewriter context should know the product name.
