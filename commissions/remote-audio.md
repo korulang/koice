@@ -127,3 +127,36 @@ Lars's ruling: instant or dead.
   remains on AUHAL. Committed both repos.
 - Residency gaps: capture daemon is manual sudo packetlogger; faucet
   pipeline is a shell tail|bridge; both need launchd permanence.
+
+
+## NEXT — streaming integration design (the instant-or-dead work)
+
+needle exposes exactly the needed surface (koru-libs/needle/index.kz):
+- `stream.process(eng, pcm, language, keywords)` — push ~1s chunk of
+  16kHz mono f32le, returns JSON with committed text + unconfirmed
+  tail, measured 15-40ms per 0.5s chunk in October.
+- `stream.stop(eng)` — drains the tail after the last chunk.
+- One-shot `transcribe` is what koice.k uses today at release — the
+  source of the lag Lars ruled live-or-die.
+
+Target shape for the remote path:
+1. button-down: remote.mark + begin streaming session.
+2. while held (frames pump iterations): drain faucet in small chunks
+   via remote.read (small max) -> stream.process each non-empty read.
+   Committed text accumulates Koru-side. Key question to resolve: how
+   periodic work hooks into the frames pump in koice.k — inspect
+   whether a per-frame/tick arm exists or the pump allows chained
+   idle work; the view-render cycle is the natural hook.
+3. button-up: final remote.read drain (stream-quiet logic still
+   applies — pipeline latency outlives release) -> process remaining
+   chunks -> stream.stop -> assemble full text -> rewrite -> paste.
+   Cost at release = tail only, not the whole utterance.
+4. Chunk sizing: needle wants ~1s chunks (16000 samples); smaller
+   chunks harm commit quality per the October notes — accumulate
+   faucet bytes into 1s pieces before process calls.
+
+Pill truth (coexisting planes): pill waveform currently reads the
+AUHAL ring always. When the remote path drives, the waveform should
+read faucet energy — simplest honest form: compute RMS of drained
+remote chunks Koru-side or expose level from host. Both input planes
+(AKG hotkey, remote button) stay first-class — Lars's ruling.
