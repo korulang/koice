@@ -266,3 +266,21 @@ accept GoatRemote as infrastructure. THIS IS THE CRITICAL QUESTION.
    drain (six pinned questions above), pill truth, launchd residency.
 4. Rewrite dictionary: 'KOICE' keeps transcribing as 'coys' — the
    rewriter context should know the product name.
+
+
+## VALIDATED — 2026-12-11 late evening: the product works
+
+Lars, AKG physically unplugged: remote-mic dictation matches the AKG
+experience exactly — "perfect... it doesn't need the remote even close
+to my face." Pill indicates immediately, latency at parity after the
+quiet-window resize (500ms -> 150ms, sized for the unbuffered chain;
+Lars's ruling: the button release is the signal, not the polling).
+
+### The day's decisive defect, for the permanent record
+
+zig's stdout File writer ignores O_APPEND — positioned writes from
+offset zero. Shell `>>` redirection is a lie for zig writers; PCM was
+overwriting the faucet head invisibly for hours while every other
+link was blamed. Fixed by direct-append `--out` sink in the bridge.
+This belongs in a membrane fragment — it will bite any zig writer
+redirected with >> anywhere in the fleet.
