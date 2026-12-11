@@ -72,3 +72,36 @@ into the remote from across the room.
 - `/tmp/whichmic` (swift tool, rebuildable from this session's
   transcript) names the default input device — useful for
   elimination bookkeeping during testing.
+
+
+## BREAKTHROUGH — 2026-12-11, same day: the pipeline is LIVE
+
+Validated end-to-end with the October artifacts, no new code:
+
+- Root capture (`omni_mic_capture.sh`, correct binary at
+  `PacketLogger.app/Contents/Resources/packetlogger` — NOT MacOS/)
+  writes raw nhdr HCI to /tmp/omni_hci_capture.txt. Wire confirmed
+  live TODAY: ATT notifications on handle 0x36, seq incrementing,
+  device serial C08PGGDL2330 — same remote as October.
+- `siri_mic_bridge` retroactively decoded the capture: 127 opus
+  frames, 2.54s of 48kHz s16le PCM, real audio energy (rms 2444).
+- Played back through afplay: Lars heard his own voice. THE REMOTE
+  IS A MICROPHONE — proven, not inferred.
+- The Bluetooth logging profile IS installed
+  (com.goatremote.bluetooth.logging — GoatRemote installed it; the
+  capture depends on it but not on GoatRemote itself).
+- Dead ends of the day, for the record: GUI-binary invocation
+  (MacOS/packetlogger) produces silence in every mode; invented flag
+  shapes (-i/-o) silently idle; two concurrent captures contend.
+
+## What remains (the real work, in order)
+
+1. Live plumbing: tail -f the capture into the bridge for
+   continuous PCM (the omni_mic_daemon.sh design already exists).
+2. Transcription validation: resample 48k s16le -> 16k f32le, feed
+   needle, confirm remote audio transcribes cleanly.
+3. KOICE integration: capture-mode selection so mic.read can drain
+   the remote PCM path instead of AUHAL — gated on the device-pinning
+   work already half-landed in oshun's mic.start.
+4. Permanent shape: launchd root daemon for capture (one-time sudo),
+   KOICE unprivileged forever after.
