@@ -233,30 +233,30 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/canvas:draw.capture(f)
                             |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
                             |> libs/canvas:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
-                            |> libs/host:mic.level(mic: m, window: 300) : lv1
-                            |> libs/host:mic.level(mic: m, window: 473) : lv2
-                            |> libs/host:mic.level(mic: m, window: 646) : lv3
-                            |> libs/host:mic.level(mic: m, window: 819) : lv4
-                            |> libs/host:mic.level(mic: m, window: 992) : lv5
-                            |> libs/host:mic.level(mic: m, window: 1165) : lv6
-                            |> libs/host:mic.level(mic: m, window: 1338) : lv7
-                            |> libs/host:mic.level(mic: m, window: 1511) : lv8
-                            |> libs/host:mic.level(mic: m, window: 1684) : lv9
-                            |> libs/host:mic.level(mic: m, window: 1857) : lv10
-                            |> libs/host:mic.level(mic: m, window: 2030) : lv11
-                            |> libs/host:mic.level(mic: m, window: 2203) : lv12
-                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                            |> libs/host:mic.level(mic: m, window: 300) : lvm1 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 300) : lvr1
+                            |> libs/host:mic.level(mic: m, window: 473) : lvm2 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 473) : lvr2
+                            |> libs/host:mic.level(mic: m, window: 646) : lvm3 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 646) : lvr3
+                            |> libs/host:mic.level(mic: m, window: 819) : lvm4 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 819) : lvr4
+                            |> libs/host:mic.level(mic: m, window: 992) : lvm5 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 992) : lvr5
+                            |> libs/host:mic.level(mic: m, window: 1165) : lvm6 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1165) : lvr6
+                            |> libs/host:mic.level(mic: m, window: 1338) : lvm7 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1338) : lvr7
+                            |> libs/host:mic.level(mic: m, window: 1511) : lvm8 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1511) : lvr8
+                            |> libs/host:mic.level(mic: m, window: 1684) : lvm9 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1684) : lvr9
+                            |> libs/host:mic.level(mic: m, window: 1857) : lvm10 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1857) : lvr10
+                            |> libs/host:mic.level(mic: m, window: 2030) : lvm11 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 2030) : lvr11
+                            |> libs/host:mic.level(mic: m, window: 2203) : lvm12 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 2203) : lvr12
+                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min((lvm1 + lvr1) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm1 + lvr1) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min((lvm2 + lvr2) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm2 + lvr2) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min((lvm3 + lvr3) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm3 + lvr3) * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min((lvm4 + lvr4) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm4 + lvr4) * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min((lvm5 + lvr5) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm5 + lvr5) * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min((lvm6 + lvr6) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm6 + lvr6) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min((lvm7 + lvr7) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm7 + lvr7) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min((lvm8 + lvr8) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm8 + lvr8) * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min((lvm9 + lvr9) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm9 + lvr9) * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min((lvm10 + lvr10) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm10 + lvr10) * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min((lvm11 + lvr11) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm11 + lvr11) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min((lvm12 + lvr12) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm12 + lvr12) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                         ! hotkey h when h.key == 0 and h.down == 1
                             |> libs/canvas:window.show(win: pill)
                             |> libs/host:mic.discard(mic: m)
@@ -367,30 +367,30 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                             |> libs/canvas:draw.capture(f)
                                                                             |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
                                                                             |> libs/canvas:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
-                                                                            |> libs/host:mic.level(mic: m, window: 300) : lv1
-                                                                            |> libs/host:mic.level(mic: m, window: 473) : lv2
-                                                                            |> libs/host:mic.level(mic: m, window: 646) : lv3
-                                                                            |> libs/host:mic.level(mic: m, window: 819) : lv4
-                                                                            |> libs/host:mic.level(mic: m, window: 992) : lv5
-                                                                            |> libs/host:mic.level(mic: m, window: 1165) : lv6
-                                                                            |> libs/host:mic.level(mic: m, window: 1338) : lv7
-                                                                            |> libs/host:mic.level(mic: m, window: 1511) : lv8
-                                                                            |> libs/host:mic.level(mic: m, window: 1684) : lv9
-                                                                            |> libs/host:mic.level(mic: m, window: 1857) : lv10
-                                                                            |> libs/host:mic.level(mic: m, window: 2030) : lv11
-                                                                            |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                            |> libs/host:mic.level(mic: m, window: 300) : lvm1 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 300) : lvr1
+                                                                            |> libs/host:mic.level(mic: m, window: 473) : lvm2 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 473) : lvr2
+                                                                            |> libs/host:mic.level(mic: m, window: 646) : lvm3 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 646) : lvr3
+                                                                            |> libs/host:mic.level(mic: m, window: 819) : lvm4 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 819) : lvr4
+                                                                            |> libs/host:mic.level(mic: m, window: 992) : lvm5 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 992) : lvr5
+                                                                            |> libs/host:mic.level(mic: m, window: 1165) : lvm6 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1165) : lvr6
+                                                                            |> libs/host:mic.level(mic: m, window: 1338) : lvm7 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1338) : lvr7
+                                                                            |> libs/host:mic.level(mic: m, window: 1511) : lvm8 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1511) : lvr8
+                                                                            |> libs/host:mic.level(mic: m, window: 1684) : lvm9 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1684) : lvr9
+                                                                            |> libs/host:mic.level(mic: m, window: 1857) : lvm10 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1857) : lvr10
+                                                                            |> libs/host:mic.level(mic: m, window: 2030) : lvm11 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 2030) : lvr11
+                                                                            |> libs/host:mic.level(mic: m, window: 2200) : lvm12 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 2200) : lvr12
+                                                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min((lvm1 + lvr1) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm1 + lvr1) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min((lvm2 + lvr2) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm2 + lvr2) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min((lvm3 + lvr3) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm3 + lvr3) * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min((lvm4 + lvr4) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm4 + lvr4) * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min((lvm5 + lvr5) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm5 + lvr5) * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min((lvm6 + lvr6) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm6 + lvr6) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min((lvm7 + lvr7) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm7 + lvr7) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min((lvm8 + lvr8) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm8 + lvr8) * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min((lvm9 + lvr9) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm9 + lvr9) * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min((lvm10 + lvr10) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm10 + lvr10) * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min((lvm11 + lvr11) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm11 + lvr11) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min((lvm12 + lvr12) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm12 + lvr12) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                         ! hotkey h2 when h2.key == 0 and h2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         | done ov2 |> libs/canvas:window.close(win: ov2)
@@ -428,30 +428,30 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                                                             |> libs/canvas:draw.capture(f)
                                                                             |> libs/canvas:draw.frost(f, x: 0.0, y: 0.0, w: 140.0, h: 32.0, radius: 10.0, rough: 10.0, edge: 0.5, grain: 0.05, milk: 0.5, r: 0.07, g: 0.06, b: 0.11, a: 0.72)
                                                                             |> libs/canvas:draw.panel(f, x: 0.5, y: 0.5, w: 139.0, h: 31.0, radius: 10.0, r: 0.0, g: 0.0, b: 0.0, a: 0.0, bw: 1.0, br: 1.0, bg: 1.0, bb: 1.0, ba: 0.12)
-                                                                            |> libs/host:mic.level(mic: m, window: 300) : lv1
-                                                                            |> libs/host:mic.level(mic: m, window: 473) : lv2
-                                                                            |> libs/host:mic.level(mic: m, window: 646) : lv3
-                                                                            |> libs/host:mic.level(mic: m, window: 819) : lv4
-                                                                            |> libs/host:mic.level(mic: m, window: 992) : lv5
-                                                                            |> libs/host:mic.level(mic: m, window: 1165) : lv6
-                                                                            |> libs/host:mic.level(mic: m, window: 1338) : lv7
-                                                                            |> libs/host:mic.level(mic: m, window: 1511) : lv8
-                                                                            |> libs/host:mic.level(mic: m, window: 1684) : lv9
-                                                                            |> libs/host:mic.level(mic: m, window: 1857) : lv10
-                                                                            |> libs/host:mic.level(mic: m, window: 2030) : lv11
-                                                                            |> libs/host:mic.level(mic: m, window: 2200) : lv12
-                                                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min(lv1 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv1 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min(lv2 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv2 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min(lv3 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv3 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min(lv4 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv4 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min(lv5 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv5 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min(lv6 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv6 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min(lv7 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv7 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min(lv8 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv8 * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min(lv9 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv9 * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min(lv10 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv10 * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min(lv11 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv11 * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
-                                                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min(lv12 * 700.0, 28.0) / 2.0, w: 5.0, h: @min(lv12 * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                            |> libs/host:mic.level(mic: m, window: 300) : lvm1 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 300) : lvr1
+                                                                            |> libs/host:mic.level(mic: m, window: 473) : lvm2 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 473) : lvr2
+                                                                            |> libs/host:mic.level(mic: m, window: 646) : lvm3 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 646) : lvr3
+                                                                            |> libs/host:mic.level(mic: m, window: 819) : lvm4 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 819) : lvr4
+                                                                            |> libs/host:mic.level(mic: m, window: 992) : lvm5 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 992) : lvr5
+                                                                            |> libs/host:mic.level(mic: m, window: 1165) : lvm6 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1165) : lvr6
+                                                                            |> libs/host:mic.level(mic: m, window: 1338) : lvm7 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1338) : lvr7
+                                                                            |> libs/host:mic.level(mic: m, window: 1511) : lvm8 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1511) : lvr8
+                                                                            |> libs/host:mic.level(mic: m, window: 1684) : lvm9 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1684) : lvr9
+                                                                            |> libs/host:mic.level(mic: m, window: 1857) : lvm10 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 1857) : lvr10
+                                                                            |> libs/host:mic.level(mic: m, window: 2030) : lvm11 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 2030) : lvr11
+                                                                            |> libs/host:mic.level(mic: m, window: 2200) : lvm12 |> libs/host:remote.level(path: "/tmp/remote_mic_faucet.pcm", window: 2200) : lvr12
+                                                                            |> libs/canvas:draw.roundrect(f, x: 14.0, y: 16.0 - @min((lvm1 + lvr1) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm1 + lvr1) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 24.0, y: 16.0 - @min((lvm2 + lvr2) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm2 + lvr2) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 34.0, y: 16.0 - @min((lvm3 + lvr3) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm3 + lvr3) * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 44.0, y: 16.0 - @min((lvm4 + lvr4) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm4 + lvr4) * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 54.0, y: 16.0 - @min((lvm5 + lvr5) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm5 + lvr5) * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 64.0, y: 16.0 - @min((lvm6 + lvr6) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm6 + lvr6) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 74.0, y: 16.0 - @min((lvm7 + lvr7) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm7 + lvr7) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 84.0, y: 16.0 - @min((lvm8 + lvr8) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm8 + lvr8) * 700.0, 28.0), radius: 2.5, r: 0.5, g: 0.85, b: 0.5, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 94.0, y: 16.0 - @min((lvm9 + lvr9) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm9 + lvr9) * 700.0, 28.0), radius: 2.5, r: 0.55, g: 0.8, b: 0.45, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 104.0, y: 16.0 - @min((lvm10 + lvr10) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm10 + lvr10) * 700.0, 28.0), radius: 2.5, r: 0.6, g: 0.75, b: 0.4, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 114.0, y: 16.0 - @min((lvm11 + lvr11) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm11 + lvr11) * 700.0, 28.0), radius: 2.5, r: 0.4, g: 0.95, b: 0.6, a: 1.0)
+                                                                            |> libs/canvas:draw.roundrect(f, x: 124.0, y: 16.0 - @min((lvm12 + lvr12) * 700.0, 28.0) / 2.0, w: 5.0, h: @min((lvm12 + lvr12) * 700.0, 28.0), radius: 2.5, r: 0.45, g: 0.9, b: 0.55, a: 1.0)
                                                                         ! hotkey h2 when h2.key == 0 and h2.down == 0
                                                                             |> libs/canvas:window.hide(win: ov)
                                                                         ! remote-button r2 when r2.button == 4 and r2.down == 0
