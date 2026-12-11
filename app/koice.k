@@ -15,6 +15,12 @@
 //
 //   koruc run host/tests/dictate.k
 
+//
+// EXPERIMENTAL demo surface, not instrument grammar: d-pad space-switching
+// (remote buttons 68/69 -> ctrl+arrow) rides the remote because the demo is
+// stunning — it is NOT permanent KOICE vocabulary. The instrument is dictation;
+// desktop travel belongs to the future custody-aware HCI layer. If it ever
+// collides with a real remote verb, the real verb wins and this goes.
 import libs/clay
 import libs/ui
 import oshun
@@ -280,6 +286,14 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                             |> libs/host:key.tap(keycode: 36)
                             | ok |> std/io:print.ln("enter: ok")
                             | err ee |> std/io:print.ln("enter err: {{ ee:s }}")
+                        ! remote-button rleft when rleft.button == 68 and rleft.down == 1
+                            |> libs/host:key.tap(keycode: 123, mods: 262144)
+                            | ok |> std/io:print.ln("space: left")
+                            | err el |> std/io:print.ln("space err: {{ el:s }}")
+                        ! remote-button rright when rright.button == 69 and rright.down == 1
+                            |> libs/host:key.tap(keycode: 124, mods: 262144)
+                            | ok |> std/io:print.ln("space: right")
+                            | err er |> std/io:print.ln("space err: {{ er:s }}")
                         ! remote-button r when r.button == 4 and r.down == 1
                             |> libs/canvas:window.show(win: pill)
                             |> libs/host:mic.discard(mic: m)
