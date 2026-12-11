@@ -284,3 +284,47 @@ overwriting the faucet head invisibly for hours while every other
 link was blamed. Fixed by direct-append `--out` sink in the bridge.
 This belongs in a membrane fragment — it will bite any zig writer
 redirected with >> anywhere in the fleet.
+
+
+## BATONS — pick-up points for the next worker (2026-12-11 final)
+
+State: WORKING PRODUCT at parity with desk mic. Do not regress it.
+Everything below is additive hardening, ordered by value.
+
+**Baton 1 — activation permanence.** Streaming dies some time after
+connection (bursts at 16:26/16:32/16:58, then silence). Evidence:
+zero SEND frames to remote in any capture (packetlogger may not show
+LE writes); audio burst correlates with fresh reconnection + GoatRemote
+running. Open question: who subscribes the audio CCCD — macOS, or
+GoatRemote, and why does it die? Experiments queued: capture a FULL
+fresh connection from cold and diff what happens vs a dead period;
+test whether GoatRemote quit/restart revives streaming. If a userland
+CCCD write suffices, implement our own and dependency dies.
+
+**Baton 2 — daemon residency.** Currently manual: root packetlogger
+(omni_mic_capture.sh), follow-bridge with --out, KOICE. Design exists
+(launchd plist + daemon scripts in oshun/canvas/tests). One-time sudo
+install, then boot-to-dictation with zero manual steps. Include
+capture auto-restart: packetlogger goes deaf across bluetooth cycles.
+
+**Baton 3 — quality polish.** Word endings occasionally amputate.
+Suspects documented: frame loss on wire (seq discontinuity analysis,
+mind the v[2]/v[3] offset), drain timing (150ms quiet window may be
+short now that bursts are gone — measure before assuming). Also:
+transcription artifacts during slurry/normal speech worth a corpus.
+
+**Baton 4 — streaming transcription (the zero-latency endgame).**
+Fully specified in this file already: stream.process during press,
+stream.stop at release, six implementation questions pinned. needle
+measured 15-40ms/0.5s chunk in October. This makes release latency
+vanish entirely and solves Baton 3's tail problem structurally.
+
+**Baton 5 — small truths.** Rewriter should know the product is
+'KOICE' not 'coys'. Zombie packetloggers: always pkill -9 before
+restart. Zig writers + O_APPEND: never trust shell >> — the fragment
+is owed to the membrane.
+
+**Baton 6 — dual-plane capture.** Lars's wish, lower priority:
+energy-gated source merge (hotkey=AKG, remote=faucet already wired;
+merge would cover mid-sentence handoffs). Design sketched in session;
+mixing raw streams comb-filters — energy gate avoids it.
