@@ -105,3 +105,25 @@ Validated end-to-end with the October artifacts, no new code:
    work already half-landed in oshun's mic.start.
 4. Permanent shape: launchd root daemon for capture (one-time sudo),
    KOICE unprivileged forever after.
+
+
+## PROOF — 2026-12-11 evening: the decisive unplug test
+
+AKG physically unplugged. Lars dictated from the kitchen and the
+bedroom, far from the desk — transcription landed clean and complete.
+The remote IS the microphone: proven by physical elimination, not
+inference. Pill waveform does not react (it reads the AUHAL ring —
+cosmetic debt, owed fix). Release-to-text lag is the known cost of
+transcribe-at-release; streaming transcription (needle stream.process,
+proven October at 15-40ms per chunk) is the required product shape —
+Lars's ruling: instant or dead.
+
+### Integration already landed this session
+
+- oshun: remote.mark/remote.read host verbs (faucet offset tracking,
+  48k s16 -> 16k f32 via max-quality AudioConverter, stream-quiet
+  drain 500ms/5s cap).
+- koice: remote mic button wired to the faucet; keyboard hotkey
+  remains on AUHAL. Committed both repos.
+- Residency gaps: capture daemon is manual sudo packetlogger; faucet
+  pipeline is a shell tail|bridge; both need launchd permanence.
