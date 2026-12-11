@@ -276,6 +276,10 @@ koru/stt:load(whistle: "/Users/larsde/.cache/cactus-needle/whistle/2.0.0/whistle
                                     |> std/io:free(content: pcm) |> std/io:free(content: kwc) |> std/io:free(content: engine)
                             | empty
                             | refused re |> std/io:print.ln("mic read refused: {{ re:d }}")
+                        ! remote-button renter when renter.button == 128 and renter.down == 1
+                            |> libs/host:key.tap(keycode: 36)
+                            | ok |> std/io:print.ln("enter: ok")
+                            | err ee |> std/io:print.ln("enter err: {{ ee:s }}")
                         ! remote-button r when r.button == 4 and r.down == 1
                             |> libs/canvas:window.show(win: pill)
                             |> libs/host:mic.discard(mic: m)
