@@ -160,3 +160,38 @@ AUHAL ring always. When the remote path drives, the waveform should
 read faucet energy — simplest honest form: compute RMS of drained
 remote chunks Koru-side or expose level from host. Both input planes
 (AKG hotkey, remote button) stay first-class — Lars's ruling.
+
+
+## Implementation notes — dictate.k analysis (2026-12-11)
+
+oshun/host/tests/dictate.k (70 lines) is the structural template for
+the summon loop: engine+mic+accumulator minted at top level, borrowed
+inside arms, overlay minted/discharged per press, nested frames pump
+per press, `| done` continuation runs after pump exit. BUT: its
+header describes stream.process accumulation while the code itself
+uses one-shot transcribe at release — the streaming accumulation
+shape is documented but NOT instantiated anywhere. No template exists
+for the per-frame drain; it must be built.
+
+Open implementation questions for the koice.k streaming rework:
+1. Per-frame drain inside `! frame f`: remote.read with small max,
+   stream.process on non-empty reads. Feasible — frame arm already
+   chains mic.level calls, same shape.
+2. State across frames: capture-active flag + accumulated committed
+   text. The accumulator pattern (minted top-level, borrowed) is
+   documented in dictate.k's header; string.make/<*String> ctors exist
+   per the KORU031 notes in oshun AGENTS.md.
+3. Activation edge: remote capture active only between button-4 down
+   and up — the flag flips in the remote-button arms.
+4. Chunk sizing: needle wants ~1s (16000 samples); frames pump at
+   display rate drains ~260-270 samples/frame at 16kHz — must batch
+   accumulate to ~1s before process, or process smaller chunks and
+   accept commit-quality cost (measure first — 0.5s chunks were the
+   October verification granularity).
+5. Tail reality: the remote stops streaming AT release — post-release
+   audio physically does not exist. The stream-quiet drain captures
+   everything up to release; what feels like cutoff is the user
+   releasing mid-word. Streaming mitigates perceptually because text
+   materializes progressively during the press.
+6. Pill truth: compute RMS of drained remote chunks and feed the
+   waveform bars instead of mic.level when remote capture is active.
