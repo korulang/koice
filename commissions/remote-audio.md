@@ -328,3 +328,15 @@ is owed to the membrane.
 energy-gated source merge (hotkey=AKG, remote=faucet already wired;
 merge would cover mid-sentence handoffs). Design sketched in session;
 mixing raw streams comb-filters — energy gate avoids it.
+
+
+## DIRECTION RULING — 2026-12-11 late night (Lars, binding)
+
+The remote input plane is DONE — "already been fixed." Attention moves
+to FRONT-FACING work: the Omni overlay surface. The remap: remote input
+as resident infrastructure (not KOICE internals), KOICE merely first
+consumer. First increment named: voice-as-command alongside dictation —
+same capture chain, different destination. The design conversation owed
+before any build: gesture grammar (which remote buttons mean what),
+confirmation semantics (eyes-free acknowledgment), cost-of-mistake model
+for commands vs text. Omni questions, not KOICE questions.
